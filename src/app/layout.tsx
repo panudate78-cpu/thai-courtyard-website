@@ -79,6 +79,9 @@ export const metadata: Metadata = {
     images: [ogPrimary.url],
     creator: "@thaicourtyard",
   },
+  facebook: {
+    appId: SITE.facebookAppId,
+  },
   robots: {
     index: true,
     follow: true,
