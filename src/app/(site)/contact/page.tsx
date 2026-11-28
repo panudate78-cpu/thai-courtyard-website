@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: seo.description,
         alternates: { canonical: "/contact" },
         openGraph: {
+          type: "website",
           title: seo.ogTitle || seo.title,
           description: seo.ogDescription || seo.description,
           url: "/contact",
@@ -30,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Find Thai Courtyard at 105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace. Open Tue–Sat 12:00–21:00. Call 020 8941 3595 or send a message. BYOB, dine-in & collection.",
     alternates: { canonical: "/contact" },
     openGraph: {
+      type: "website",
       title: "Contact Thai Courtyard — Find Us in East Molesey",
       description: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court. Tue–Sat 12–21. Call 020 8941 3595. Get directions or message us.",
       url: "/contact",

@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: seo.description,
         alternates: { canonical: "/menu" },
         openGraph: {
+          type: "website",
           title: seo.ogTitle || seo.title,
           description: seo.ogDescription || seo.description,
           url: "/menu",
@@ -42,6 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "The Thai Courtyard menu — starters, soups, curries, stir-fries, salads, noodles & chef's specials in East Molesey, Surrey KT8. Prices, protein choices, BYOB. Order for collection or dine in.",
     alternates: { canonical: "/menu" },
     openGraph: {
+      type: "website",
       title: "Thai Courtyard Menu | East Molesey • Hampton Court",
       description: "Freshly cooked Thai favourites: red, green & Phanaeng curries, Pad Thai, stir-fries, Thai salads. Dine in or order for collection.",
       url: "/menu",

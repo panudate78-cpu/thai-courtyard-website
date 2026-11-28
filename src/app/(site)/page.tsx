@@ -40,6 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: seo.description,
         alternates: { canonical: "/" },
         openGraph: {
+          type: "website",
           title: seo.ogTitle || seo.title,
           description: seo.ogDescription || seo.description,
           url: "/",

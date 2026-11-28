@@ -74,6 +74,9 @@ export const SITE = {
   paymentAccepted: "Cash, Credit Card, Debit Card",
   servesCuisine: ["Thai", "Asian"] as const,
   foundingLocation: "East Molesey, Surrey",
+  // Facebook — used for og:type / fb:app_id warnings in Sharing Debugger
+  facebookAppId: "1425131170092580",
+  facebookPageId: "ThaiCourtyardMolesey",
 } as const;
 
 export const NAV_LINKS = [

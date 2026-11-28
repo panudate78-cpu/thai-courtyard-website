@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Loved your meal at Thai Courtyard, East Molesey? Leave a Google review in 30 seconds and help neighbours near Hampton Court discover authentic Thai food. 105 Walton Road, KT8 0DR.",
   alternates: { canonical: "/review" },
   openGraph: {
+    type: "website",
     title: "Leave a Google Review — Thai Courtyard East Molesey",
     description: "30 seconds to help your local Thai thrive. Review us on Google — Thai Courtyard, 105 Walton Road, KT8 0DR, near Hampton Court.",
     url: "/review",
