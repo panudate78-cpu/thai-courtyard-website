@@ -6,19 +6,21 @@ import "./globals.css";
 const title = "Thai Courtyard | Authentic Thai Restaurant in East Molesey";
 const description = SITE.description;
 
-const ogImage = {
-  url: "/images/hero-spread.jpg",
-  width: 1800,
-  height: 1013,
-  alt: "A table spread of authentic Thai dishes at Thai Courtyard, East Molesey — curries, salads and stir-fries",
-};
-
-// Also exposed as /opengraph-image via the file route – this URL is the fallback
+// Facebook link previews need an absolute, scrapeable image.
+// We serve two: a crisp 1200×630 generated card (perfect 1.91:1 for Facebook) and a photographic fallback.
+// Both are absolute via metadataBase so Facebook's crawler never gets a blank white card.
 const ogGenerated = {
-  url: "/opengraph-image",
+  url: `${SITE.url}/opengraph-image`,
   width: 1200,
   height: 630,
   alt: "Thai Courtyard — Authentic Thai Cuisine in East Molesey, near Hampton Court",
+};
+
+const ogImage = {
+  url: `${SITE.url}/images/hero-spread.jpg`,
+  width: 1800,
+  height: 1013,
+  alt: "A table spread of authentic Thai dishes at Thai Courtyard, East Molesey — curries, salads and stir-fries",
 };
 
 export const metadata: Metadata = {

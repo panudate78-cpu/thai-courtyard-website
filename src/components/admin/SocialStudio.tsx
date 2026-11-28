@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Camera, Check, Copy, ExternalLink, Loader2, MessageCircle, Share2, Sparkles, Upload, Wand2 } from "lucide-react";
 import { SITE } from "@/lib/site";
 
+// House fallback so link posts never render as the blank white card in the screenshot.
+const DEFAULT_FB_IMAGE = "/images/hero-spread.jpg";
+
 // Minimal dish shape passed from server
 export type SocialDish = {
   id: number;
@@ -291,9 +294,13 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ caption, imageData: publishImage }),
       });
-      const data = await res.json().catch(() => ({})) as { ok?: boolean; id?: string; error?: string; note?: string };
+      const data = await res.json().catch(() => ({})) as { ok?: boolean; id?: string; error?: string; note?: string; usedDefaultImage?: boolean };
       if (!res.ok || !data.ok) throw new Error(data.error || "Could not publish.");
-      setPublishMsg({ type: "ok", text: data.note ? `Posted to Facebook #${data.id}. ${data.note}` : `Posted to Facebook ✓ #${data.id} — if Auto-share to Instagram is on, it will appear on Instagram too.` });
+      if ((data as any).usedDefaultImage) {
+        setPublishMsg({ type: "ok", text: `Posted to Facebook ✓ #${data.id} with our Thai spread photo (no upload needed) — picture shows instead of that blank white card. Next time upload a dish photo for a custom image. Auto-shared to Instagram if linked.` });
+      } else {
+        setPublishMsg({ type: "ok", text: data.note ? `Posted to Facebook #${data.id}. ${data.note}` : `Posted to Facebook ✓ #${data.id} — if Auto-share to Instagram is on, it will appear on Instagram too.` });
+      }
     } catch (e) {
       setPublishMsg({ type: "error", text: e instanceof Error ? e.message : "Publish failed." });
     } finally {
@@ -441,21 +448,29 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
 
               <div className="adm-card overflow-hidden border-dashed bg-white">
                 <div className="p-4">
-                  <p className="flex items-center gap-2 text-sm font-semibold"><Upload className="h-4 w-4 text-gold-deep" /> Post image <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">Required for Instagram</span></p>
-                  <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews on the right and will publish as a Facebook photo (auto-shares to Instagram). 1080×1080 square is perfect for IG, 4:3 also works for Facebook. Max 4 MB.</p>
+                  <p className="flex items-center gap-2 text-sm font-semibold"><Upload className="h-4 w-4 text-gold-deep" /> Post image <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900">Auto-default fixes blank card</span></p>
+                  <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews. <strong className="font-semibold text-charcoal">If you don't upload, we automatically use our Thai spread photo</strong> so your Facebook post never shows that blank white box you saw. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook. Max 4 MB.</p>
                   <label className="mt-3 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-black/10 bg-cream px-4 py-6 text-center transition hover:border-gold/40 hover:bg-gold/5">
                     <Camera className="h-6 w-6 text-black/30" />
                     <span className="text-sm font-medium text-charcoal">Click to upload or drag & drop</span>
-                    <span className="text-xs text-black/45">PNG, JPEG or WebP</span>
+                    <span className="text-xs text-black/45">PNG, JPEG or WebP — or leave empty for Thai spread</span>
                     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onPublishImage} className="hidden" />
                   </label>
                   {publishImage ? (
                     <div className="mt-3 flex items-center gap-3">
                       <img src={publishImage} alt="Publish preview" className="h-16 w-24 rounded-lg object-cover ring-1 ring-black/10" />
-                      <button type="button" onClick={() => setPublishImage(null)} className="adm-btn">Remove</button>
+                      <button type="button" onClick={() => setPublishImage(null)} className="adm-btn">Use default instead</button>
                       <span className="text-xs text-black/50">{Math.round(publishImage.length / 1024)} KB · will post as Facebook photo</span>
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="mt-3 flex items-center gap-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
+                      <img src={DEFAULT_FB_IMAGE} alt="Default Thai spread" className="h-16 w-24 rounded-lg object-cover ring-1 ring-black/10" />
+                      <div className="text-xs leading-5">
+                        <p className="font-semibold text-amber-900">No upload? We'll use Thai spread photo</p>
+                        <p className="text-black/60">Fixes the blank white link card — every post now always has a picture & auto-shares to IG. Upload above to override.</p>
+                      </div>
+                    </div>
+                  )}
                   {publishMsg ? (
                     <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${publishMsg.type === "ok" ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-red-50 text-red-800 ring-1 ring-red-200"}`}>{publishMsg.text}</p>
                   ) : null}
@@ -506,18 +521,15 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-bold tracking-wide text-black/50 uppercase">Variant {String.fromCharCode(65 + i)} · {text.length} chars</p>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => publish(text, 100 + i)} disabled={publishing !== null} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${publishImage ? "bg-[#1877F2] text-white hover:bg-[#166fe5]" : "bg-charcoal text-cream hover:bg-black"} disabled:opacity-50`}>
+                      <button type="button" onClick={() => publish(text, 100 + i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#166fe5] disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with our Thai spread photo — never blank"}>
                         {publishing === 100 + i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        {publishImage ? "Publish + IG" : "Publish to Facebook"}
+                        {publishImage ? "Publish + IG" : "Publish with Thai spread + IG"}
                       </button>
                       <CopyButton text={text} />
                     </div>
                   </div>
-                  {publishImage ? (
-                    <img src={publishImage} alt="Post preview" className="mt-3 aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10" />
-                  ) : (
-                    <div className="mt-3 grid h-24 place-items-center rounded-xl bg-cream-dark text-xs text-black/40 ring-1 ring-black/5">No photo — adds as text-only Facebook post (won’t auto-share to IG)</div>
-                  )}
+                  <img src={publishImage || DEFAULT_FB_IMAGE} alt="Post preview" className="mt-3 aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10" />
+                  {!publishImage && <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default — upload your own in “Post image” to override</p>}
                   <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-cream p-3 text-sm leading-6 text-charcoal ring-1 ring-black/5">
                     {text}
                   </pre>
@@ -540,18 +552,15 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-bold tracking-wide text-black/50 uppercase">Variant {String.fromCharCode(65 + i)} · {text.length} chars</p>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => publish(text, i)} disabled={publishing !== null} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${publishImage ? "bg-pink-600 text-white hover:bg-pink-700" : "bg-black/10 text-black/60 hover:bg-black/15"} disabled:opacity-50`} title={publishImage ? "Publishes to Facebook and auto-shares to Instagram" : "Publishes to Facebook (text-only — won’t auto-share to IG without a photo)"}>
+                      <button type="button" onClick={() => publish(text, i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-pink-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with Thai spread default — always a picture"}>
                         {publishing === i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        Publish
+                        Publish + IG
                       </button>
                       <CopyButton text={text} />
                     </div>
                   </div>
-                  {publishImage ? (
-                    <img src={publishImage} alt="Post preview" className="mt-3 aspect-square w-full rounded-xl object-cover ring-1 ring-black/10" />
-                  ) : (
-                    <div className="mt-3 grid h-24 place-items-center rounded-xl bg-cream-dark text-xs text-black/40 ring-1 ring-black/5">No photo — add one in “Photo for Publish” to preview</div>
-                  )}
+                  <img src={publishImage || DEFAULT_FB_IMAGE} alt="Post preview" className="mt-3 aspect-square w-full rounded-xl object-cover ring-1 ring-black/10" />
+                  {!publishImage && <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default square crop</p>}
                   <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-cream p-3 text-sm leading-6 text-charcoal ring-1 ring-black/5">
                     {text}
                   </pre>
@@ -579,7 +588,7 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
           </section>
 
           <div className="flex items-center gap-2 text-xs text-black/45">
-            <Sparkles className="h-3.5 w-3.5" /> Facebook is primary — add your photo and hit Publish to Facebook. Instagram gets the image post automatically when your Page’s “Auto-share to Instagram” is on.
+            <Sparkles className="h-3.5 w-3.5" /> Facebook is primary — every post now includes a picture (your upload or our Thai spread fallback) so you never get that blank white card. Instagram gets the image automatically when “Auto-share to Instagram” is on in Business Suite.
           </div>
         </div>
       </div>
