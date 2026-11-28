@@ -6,9 +6,17 @@ import "./globals.css";
 const title = "Thai Courtyard | Authentic Thai Restaurant in East Molesey";
 const description = SITE.description;
 
-// Facebook link previews need an absolute, scrapeable image.
-// We serve two: a crisp 1200×630 generated card (perfect 1.91:1 for Facebook) and a photographic fallback.
-// Both are absolute via metadataBase so Facebook's crawler never gets a blank white card.
+// Facebook's scraper previously choked on /opengraph-image when it contained a data-URL SVG pattern
+// ("could not be processed as an image"). We now serve a pre-rendered JPEG that Facebook always accepts
+// as the PRIMARY og:image, with the edge-generated card as a secondary fallback.
+// 1200×630 is Facebook's ideal 1.91:1 — this file is 109 KB, fast to scrape.
+const ogPrimary = {
+  url: `${SITE.url}/images/og-facebook.jpg`,
+  width: 1200,
+  height: 630,
+  alt: "Thai Courtyard — Authentic Thai Cuisine in East Molesey, near Hampton Court",
+};
+
 const ogGenerated = {
   url: `${SITE.url}/opengraph-image`,
   width: 1200,
@@ -16,7 +24,7 @@ const ogGenerated = {
   alt: "Thai Courtyard — Authentic Thai Cuisine in East Molesey, near Hampton Court",
 };
 
-const ogImage = {
+const ogFallback = {
   url: `${SITE.url}/images/hero-spread.jpg`,
   width: 1800,
   height: 1013,
@@ -62,13 +70,13 @@ export const metadata: Metadata = {
     title,
     description,
     url: SITE.url,
-    images: [ogGenerated, ogImage],
+    images: [ogPrimary, ogGenerated, ogFallback],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: [ogGenerated.url],
+    images: [ogPrimary.url],
     creator: "@thaicourtyard",
   },
   robots: {

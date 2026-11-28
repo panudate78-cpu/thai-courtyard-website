@@ -5,6 +5,8 @@ export const alt = "Thai Courtyard — Authentic Thai Cuisine in East Molesey, n
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Simple, Facebook-safe OG image — solid colours, no data URLs, no absolute-position tricks that Satori can choke on.
+// Facebook's scraper previously reported "could not be processed as an image" for the old version with a data-url SVG pattern.
 export default async function Image() {
   return new ImageResponse(
     (
@@ -16,20 +18,9 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#1d1b1a",
-          padding: 48,
-          position: "relative",
+          padding: 44,
         }}
       >
-        {/* Subtle thai pattern overlay */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            opacity: 0.08,
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9a14a' stroke-opacity='0.9'%3E%3Cpath d='M32 6 58 32 32 58 6 32Z'/%3E%3C/g%3E%3C/svg%3E\")",
-          }}
-        />
         {/* Top bar */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -50,59 +41,59 @@ export default async function Image() {
               TC
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ color: "#e3c77f", fontSize: 22, letterSpacing: 1, fontWeight: 700 }}>Thai Courtyard</span>
-              <span style={{ color: "#faf6ee", opacity: 0.6, fontSize: 11, letterSpacing: 4, textTransform: "uppercase" }}>
-                East Molesey • Simply Delicious
-              </span>
+              <span style={{ color: "#e3c77f", fontSize: 21, letterSpacing: 1, fontWeight: 700 }}>Thai Courtyard</span>
+              <span style={{ color: "#faf6ee", fontSize: 10, letterSpacing: 4, opacity: 0.7 }}>EAST MOLESEY • SIMPLY DELICIOUS</span>
             </div>
           </div>
           <div
             style={{
               color: "#e3c77f",
-              border: "1px solid rgba(201,161,74,0.35)",
+              border: "1px solid rgba(201,161,74,0.45)",
               borderRadius: 999,
-              padding: "6px 14px",
-              fontSize: 12,
-              letterSpacing: 1.5,
+              padding: "7px 14px",
+              fontSize: 11,
+              letterSpacing: 1.4,
             }}
           >
             WALTON ROAD • KT8 0DR
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div
             style={{
-              display: "inline-flex",
+              display: "flex",
               alignSelf: "flex-start",
-              background: "rgba(201,161,74,0.15)",
-              border: "1px solid rgba(201,161,74,0.3)",
+              background: "rgba(201,161,74,0.14)",
+              border: "1px solid rgba(201,161,74,0.32)",
               color: "#e3c77f",
               borderRadius: 999,
               padding: "6px 14px",
-              fontSize: 12,
+              fontSize: 11,
               letterSpacing: 2,
-              textTransform: "uppercase",
             }}
           >
-            ★ Authentic Thai • Family Friendly • BYOB
+            ★ AUTHENTIC THAI • FAMILY FRIENDLY • BYOB
           </div>
-          <div style={{ color: "#faf6ee", fontSize: 64, fontWeight: 800, lineHeight: 1, letterSpacing: -1 }}>
-            Authentic Thai
-            <br />
-            <span style={{ color: "#c9a14a" }}>in East Molesey</span>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1, gap: 2 }}>
+            <span style={{ color: "#faf6ee", fontSize: 62, fontWeight: 800, letterSpacing: -1 }}>Authentic Thai</span>
+            <span style={{ color: "#c9a14a", fontSize: 62, fontWeight: 800, letterSpacing: -1 }}>in East Molesey</span>
           </div>
-          <div style={{ color: "rgba(250,246,238,0.75)", fontSize: 20, maxWidth: 720, lineHeight: 1.4 }}>
+          <div style={{ color: "rgba(250,246,238,0.78)", fontSize: 19, maxWidth: 740, lineHeight: 1.35 }}>
             Dine in, book a table or order for collection — freshly prepared, every time. Near Hampton Court Palace.
           </div>
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", gap: 10, color: "rgba(250,246,238,0.7)", fontSize: 14 }}>
-            <span style={{ background: "rgba(250,246,238,0.1)", padding: "6px 12px", borderRadius: 999 }}>Tue–Sat 12:00–21:00</span>
-            <span style={{ background: "rgba(250,246,238,0.1)", padding: "6px 12px", borderRadius: 999 }}>020 8941 3595</span>
+          <div style={{ display: "flex", gap: 10 }}>
+            <span style={{ background: "rgba(250,246,238,0.1)", color: "rgba(250,246,238,0.75)", padding: "6px 12px", borderRadius: 999, fontSize: 13 }}>
+              Tue–Sat 12:00–21:00
+            </span>
+            <span style={{ background: "rgba(250,246,238,0.1)", color: "rgba(250,246,238,0.75)", padding: "6px 12px", borderRadius: 999, fontSize: 13 }}>
+              020 8941 3595
+            </span>
           </div>
-          <div style={{ color: "#c9a14a", fontSize: 14, letterSpacing: 1 }}>thaicourtyardmolesey.co.uk</div>
+          <span style={{ color: "#c9a14a", fontSize: 13, letterSpacing: 1 }}>thaicourtyardmolesey.co.uk</span>
         </div>
       </div>
     ),
