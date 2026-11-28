@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: seo.description,
         alternates: { canonical: "/book" },
         openGraph: {
+          type: "website",
           title: seo.ogTitle || seo.title,
           description: seo.ogDescription || seo.description,
           url: "/book",
@@ -34,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Book a table at Thai Courtyard, East Molesey — warm, cosy Thai dining near Hampton Court. Send a reservation request online; we'll confirm by phone/email. Tue–Sat 12:00–21:00. BYOB.",
     alternates: { canonical: "/book" },
     openGraph: {
+      type: "website",
       title: "Book a Table at Thai Courtyard — East Molesey",
       description: "Reserve your table for authentic Thai dining near Hampton Court Palace. Family-friendly, BYOB. Call 020 8941 3595.",
       url: "/book",

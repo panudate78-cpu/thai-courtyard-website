@@ -102,6 +102,8 @@ export const metadata: Metadata = {
     "geo.placename": "East Molesey",
     "geo.position": `${SITE.geo.lat};${SITE.geo.lng}`,
     ICBM: `${SITE.geo.lat}, ${SITE.geo.lng}`,
+    // Fixes Sharing Debugger "Missing fb:app_id" warning for /order & /book
+    "fb:app_id": SITE.facebookAppId,
   },
 };
 

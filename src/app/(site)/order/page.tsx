@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: seo.description,
         alternates: { canonical: "/order" },
         openGraph: {
+          type: "website",
           title: seo.ogTitle || seo.title,
           description: seo.ogDescription || seo.description,
           url: "/order",
@@ -33,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Order authentic Thai takeaway online for collection from Thai Courtyard, East Molesey. Choose dishes & collection time, pay on collection (cash/card). Near Hampton Court. Tue–Sat 12:00–21:00.",
     alternates: { canonical: "/order" },
     openGraph: {
+      type: "website",
       title: "Order Thai Takeaway — Collection in East Molesey",
       description: "Fresh Thai curries, Pad Thai, stir-fries & more — order online, collect in ~20 mins, pay on collection. 105 Walton Road, KT8.",
       url: "/order",
