@@ -33,7 +33,7 @@ const TEMPLATES: { id: TemplateId; label: string; desc: string; needsDish: boole
   { id: "dish", label: "Dish spotlight", desc: "Showcase one dish — great for Pad Thai, Massaman, etc.", needsDish: true },
   { id: "express", label: "Express Lunch", desc: "Tue–Sat 12–15 • £9.95–£11.50 • curry + crackers + drink", needsDish: false },
   { id: "collection", label: "Order for collection", desc: "Tonight’s collection push — ready in ~20 mins", needsDish: false },
-  { id: "weekend", label: "Weekend in Molesey", desc: "Weekend family & friends — East Molesey / Hampton Court", needsDish: false },
+  { id: "weekend", label: "Weekend in Molesey", desc: "Weekend family & friends — East Molesey", needsDish: false },
   { id: "review", label: "Word of mouth", desc: "Ask for Google review / WhatsApp share", needsDish: false },
   { id: "hours", label: "We’re open", desc: "Tue–Sat 12–21 reminder", needsDish: false },
   { id: "offer", label: "Offer / Special", desc: "Use an active Offer or a custom line", needsDish: false },
@@ -50,8 +50,8 @@ function dishHashtag(name: string) {
 function coreHashtags(dish?: SocialDish) {
   const base = [
     "#ThaiCourtyard",
-    "#ThaiCourtyardEastMolesey",
-    "#EastMolesey",
+    "#ThaiCourtyardWestMolesey",
+    "#WestMolesey",
     "#HamptonCourt",
     "#ThamesDitton",
     "#SurreyEats",
@@ -180,7 +180,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "review") {
     const bodies = [
-      `${intro.review[v]}\n\nIf you’ve collected or dined with us in East Molesey or Hampton Court, a quick Google review goes further than any advert. It helps neighbours find a local, family-run kitchen that cooks everything to order — and it keeps us going while business is quieter.${custom}\n\n${ctaLine}\n${emoji ? "💛 " : ""}Thank you — every word and share truly counts. — The Thai Courtyard family`,
+      `${intro.review[v]}\n\nIf you’ve collected or dined with us in East Molesey, a quick Google review goes further than any advert. It helps neighbours find a local, family-run kitchen that cooks everything to order — and it keeps us going while business is quieter.${custom}\n\n${ctaLine}\n${emoji ? "💛 " : ""}Thank you — every word and share truly counts. — The Thai Courtyard family`,
       `${intro.review[v]} a minute of your time makes a real difference.\n\nShare us with a friend in Thames Ditton, Hampton, Esher or Teddington, or tap to leave stars on Google. Your words help our small team stay visible to the community we love to feed.${custom}\n\n${ctaLine}\n${emoji ? "📣 " : ""}Share with a friend → ${SITE.url}`,
       `Loved your night? ${emoji ? "Tell Molesey. " : "Tell Molesey. "}\n\n${intro.review[v]} Your review on Google keeps authentic Thai in KT8 discoverable — and tells our chefs their wok work mattered.${custom}\n\n${ctaLine}\n${emoji ? "⭐ " : ""}We read every single one.`,
     ];

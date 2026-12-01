@@ -106,7 +106,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       <FaqSection items={ORDER_FAQS} heading="Ordering FAQs — collection takeaway" />
       <section className="py-10">
         <div className="container-x text-center text-xs leading-relaxed text-charcoal/50">
-          Serving East Molesey, West Molesey, Hampton Court, Thames Ditton, Hampton, Teddington, Esher, Walton & Hersham. 105 Walton Road, East Molesey KT8 0DR • <a href={SITE.phoneHref} className="font-semibold text-teak hover:underline">{SITE.phoneDisplay}</a> • Near Hampton Court Palace & Bushy Park.
+          Serving East Molesey, East Molesey, Hampton Court, Thames Ditton, Hampton, Teddington, Esher, Walton & Hersham. 105 Walton Road, East Molesey KT8 0DR • <a href={SITE.phoneHref} className="font-semibold text-teak hover:underline">{SITE.phoneDisplay}</a> • Near Hampton Court Palace & Bushy Park.
         </div>
       </section>
     </>
