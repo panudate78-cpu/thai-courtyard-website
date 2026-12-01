@@ -218,6 +218,8 @@ export function OrdersBoard({ initialOrders, scope, today }: Props) {
   const [now, setNow] = useState<LondonNow | null>(null);
   const [lastUpdated, setLastUpdated] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [testBusy, setTestBusy] = useState(false);
+  const [testMsg, setTestMsg] = useState<string | null>(null);
   const known = useRef(new Set(initialOrders.map((o) => o.id)));
   const audio = useRef<AudioContext | null>(null);
   const soundRef = useRef(false);
@@ -333,6 +335,25 @@ localStorage.setItem("soundOn", String(next));
     }
   }
 
+  async function sendTestTicket() {
+    setTestBusy(true);
+    setTestMsg(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/orders/test", { method: "POST", cache: "no-store" });
+      if (res.status === 401) { window.location.href = "/admin/login"; return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not send test ticket");
+      setTestMsg(`🧪 Test ticket #${data.number} sent — tablet will print in ~10s if AUTO-PRINT ON (collect ${data.date} ${data.testTime})`);
+      // Refresh immediately so remote device also sees it
+      await refresh(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Test failed");
+    } finally {
+      setTestBusy(false);
+    }
+  }
+
   // Keep refs in sync with state (for polling callback which closes over refs)
   useEffect(() => {
     soundRef.current = soundOn;
@@ -438,6 +459,16 @@ localStorage.setItem("soundOn", String(next));
           <Printer aria-hidden="true" />
           {autoPrintOn ? "AUTO-PRINT ON" : "AUTO-PRINT OFF"}
         </button>
+        <button
+          type="button"
+          onClick={() => void sendTestTicket()}
+          disabled={testBusy}
+          className="adm-btn bg-amber-50 text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50"
+          title="Create a TEST order on the server — every connected tablet with AUTO-PRINT ON will print it (works from home)"
+        >
+          <Printer aria-hidden="true" />
+          {testBusy ? "Sending…" : "Send Test to Kitchen"}
+        </button>
         <button type="button" onClick={() => void refresh(true)} className="adm-btn" aria-label="Refresh orders">
           <RefreshCw aria-hidden="true" />
           <span className="hidden sm:inline">{lastUpdated ? `Updated ${lastUpdated}` : "Refresh"}</span>
@@ -464,6 +495,11 @@ localStorage.setItem("soundOn", String(next));
       {error ? (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {error}
+        </p>
+      ) : null}
+      {testMsg ? (
+        <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900 ring-1 ring-amber-200">
+          {testMsg}
         </p>
       ) : null}
       {fresh.length > 0 ? (
