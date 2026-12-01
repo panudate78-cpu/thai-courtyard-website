@@ -154,9 +154,9 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "dish" && dish) {
     const bodies = [
-      `${intro.dish[v]}\n\n${dishName}${dishPrice}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
-      `${intro.dish[v]} ${dishName}${dishPrice}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
-      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
+      `${intro.dish[v]}\n\n${dishName}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
+      `${intro.dish[v]} ${dishName}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
+      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
     ];
     return bodies[v] + hashtags;
   }
