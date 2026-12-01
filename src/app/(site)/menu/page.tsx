@@ -171,7 +171,7 @@ export default async function MenuPage() {
       <section className="container-x py-6 sm:py-7">
   <div className="rounded-2xl border border-gold/30 bg-cream-dark p-5 sm:p-6">
     <p className="eyebrow text-xs">Express Lunch</p>
-    <h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">Express Lunch — East Molesey</h2>
+    <h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">Express Lunch</h2>
     <p className="mt-1.5 text-xs text-charcoal/70 sm:text-sm">Tue–Sat • 12:00–15:00 • Dine-in & collection</p>
     <p className="mt-3 text-sm leading-relaxed text-charcoal/70">
       Choice of select curries, stir-fries, noodle or rice dishes with prawn crackers (2 pcs) and a soft drink. <em>See menu in store for more details.</em>
