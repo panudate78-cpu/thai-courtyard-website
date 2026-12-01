@@ -367,6 +367,39 @@ localStorage.setItem("soundOn", String(next));
     soundRef.current = localStorage.getItem("soundOn") === "true";
   }, []);
 
+  // Keep tablet screen awake when AUTO-PRINT ON — otherwise Chrome suspends polling when screen off
+  // Uses Wake Lock API (Chrome Android) — falls back gracefully on iOS/desktop
+  useEffect(() => {
+    if (!autoPrintOn) return;
+    let lock: WakeLockSentinel | null = null;
+    let released = false;
+    async function requestLock() {
+      try {
+        // @ts-ignore — Wake Lock is not in TS DOM yet on all browsers
+        if ("wakeLock" in navigator && (navigator as any).wakeLock?.request) {
+          // @ts-ignore
+          lock = await (navigator as any).wakeLock.request("screen");
+          lock?.addEventListener("release", () => {
+            if (!released && document.visibilityState === "visible" && autoPrintRef.current) {
+              // Re-request if released by system (e.g. low battery)
+              setTimeout(() => { if (autoPrintRef.current) requestLock(); }, 1000);
+            }
+          });
+        }
+      } catch {}
+    }
+    requestLock();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && autoPrintRef.current) requestLock();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      released = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      try { lock?.release(); } catch {}
+    };
+  }, [autoPrintOn]);
+
   async function setStatus(order: OrderView, status: OrderStatus) {
     if (status === "cancelled" && !window.confirm(`Cancel order #${order.number} for ${order.customerName}?`)) return;
     setBusyId(order.id);
