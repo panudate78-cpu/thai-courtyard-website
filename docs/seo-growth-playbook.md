@@ -17,7 +17,7 @@ Your Google Business Profile (GBP) decides if you appear in the “Thai near me�
 5. **Attributes**: Toggle ON — Dine-in, Takeaway, Family-friendly, Identifies as family-owned (if true). Add “BYOB — bring your own alcohol, corkage applies” to description/business description.
 6. **Photos** (most important): Upload 10+ with geotag: hero spread, Pad Thai, green curry, satay, dumplings, dining room, staff, Walton Road shopfront. Name files `thai-courtyard-east-molesey-pad-thai.jpg` (helps image search). Add 1 new photo every 2 weeks.
 7. **Menu**: Link to `https://www.thaicourtyardmolesey.co.uk/menu` (not PDF). In GBP menu, copy dishes + prices exactly as on site — Google cross-checks.
-8. **Posts — weekly**: Use GBP Posts (Create Post → Offer/Event). Example: “Express Lunch £9.95 — Tue–Sat 12–15, prawn crackers + soft drink. Dine-in or collection — 105 Walton Road, 2 mins from Hampton Court.” Link CTA → `/order` or `/menu`. Post every 7 days; it keeps you fresh.
+8. **Posts — weekly**: Use GBP Posts (Create Post → Offer/Event). Example: “Express Lunch £9.95 — Tue–Sat 12–15, prawn crackers + soft drink. Dine-in or collection — 105 Walton Road, a short drive from Hampton Court Palace, about 1 mile from Hampton Court Station.” Link CTA → `/order` or `/menu`. Post every 7 days; it keeps you fresh.
 9. **Products**: Add 3 products: “Green Curry”, “Pad Thai”, “Mixed Starters” with photo + price → shows under GBP.
 
 **After each dine-in or collection:**
@@ -63,16 +63,16 @@ Add signup QR to menus: “Join VIP — occasional offers, unsubscribe anytime.�
 
 ## 3) Social & community (30 mins/week)
 
-- **Nextdoor & local Facebook groups** (East Molesey, Hampton Court, Thames Ditton): Post once/week with a food photo from `/images/*` + caption with keywords: “Fresh green curry & Pad Thai at Thai Courtyard, 105 Walton Road — 2 mins from Hampton Court Palace. Dine-in (BYOB) or order collection in ~20 mins: thaicourtyardmolesey.co.uk/order — Tue–Sat 12–21. #EastMolesey #HamptonCourt”. Always link.
+- **Nextdoor & local Facebook groups** (East Molesey, Hampton Court, Thames Ditton): Post once/week with a food photo from `/images/*` + caption with keywords: “Fresh green curry & Pad Thai at Thai Courtyard, 105 Walton Road — a short drive from Hampton Court Palace, about 1 mile from Hampton Court Station. Dine-in (BYOB) or order collection in ~20 mins: thaicourtyardmolesey.co.uk/order — Tue–Sat 12–21. #EastMolesey #HamptonCourt”. Always link.
 - **Instagram/Facebook**: Reels of wok-tossing, curry simmering. Tag location “Thai Courtyard, East Molesey” + “Hampton Court Palace”. Bio link → `/order?utm_source=instagram`.
 - **Deliveroo**: Sync menu/photos with site; keep prices within 10% (Google penalises huge gaps).
 
 ---
 
 ## 4) Partnerships — near Hampton Court Palace (30 mins one-off)
-You’re 2 mins from one of UK’s busiest visitor spots.
+You’re a short drive from one of UK’s busiest visitor spots (about 1 mile from Hampton Court Station).
 
-- Email **Hampton Court Palace** gift shop / tours — ask to be “Recommended local Thai — 5 min walk, BYOB welcome” flyer in visitor centre. Offer “Palace ticket 10% off collection” (they love value-add).
+- Email **Hampton Court Palace** gift shop / tours — ask to be “Recommended local Thai — a short drive from the Palace, about 1 mile from Hampton Court Station, BYOB welcome” flyer in visitor centre. Offer “Palace ticket 10% off collection” (they love value-add).
 - Contact 3 local hotels/B&Bs within 1 mile — drop 20 menus with “10% off first collection — show this card” + QR to `/menu`.
 - **Bushy Park runners/cyclists**: Post “Refuel after Bushy Park — Express Lunch £9.95 12–15” on parkrun Facebook page (with admin permission).
 
