@@ -28,12 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Contact & Opening Hours — Thai Courtyard East Molesey, KT8 0DR",
     description:
-      "Find Thai Courtyard at 105 Walton Road, West Molesey KT8 0DR — near Hampton Court Palace. Open Tue–Sat 12:00–21:00. Call 020 8941 3595 or send a message. BYOB, dine-in & collection.",
+      "Find Thai Courtyard at 105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace. Open Tue–Sat 12:00–21:00. Call 020 8941 3595 or send a message. BYOB, dine-in & collection.",
     alternates: { canonical: "/contact" },
     openGraph: {
       type: "website",
       title: "Contact Thai Courtyard — Find Us in East Molesey",
-      description: "105 Walton Road, West Molesey KT8 0DR — near Hampton Court. Tue–Sat 12–21. Call 020 8941 3595. Get directions or message us.",
+      description: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court. Tue–Sat 12–21. Call 020 8941 3595. Get directions or message us.",
       url: "/contact",
       images: ["/opengraph-image"],
     },
@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CONTACT_FAQS = [
-  { question: "Where exactly are you?", answer: "105 Walton Road, West Molesey, Surrey KT8 0DR. We're on Walton Road, the main road through East Molesey — a few seconds from Hampton Court Palace and Hampton Court Station. Look for the Thai Courtyard signage; free on-street parking nearby." },
+  { question: "Where exactly are you?", answer: "105 Walton Road, East Molesey, Surrey KT8 0DR. We're on Walton Road, the main road through East Molesey — a few seconds from Hampton Court Palace and Hampton Court Station. Look for the Thai Courtyard signage; free on-street parking nearby." },
   { question: "What are your opening hours?", answer: "Tuesday to Saturday 12:00–21:00 (last collection orders before 21:00). Closed Sunday and Monday. For same-day bookings or orders, please call 020 8941 3595." },
   { question: "Is there parking nearby?", answer: "Yes — on-street parking on Walton Road and surrounding residential roads, plus nearby public car parks around Hampton Court and East Molesey. We're also a short walk from Hampton Court train station and local buses." },
   { question: "Are you BYOB?", answer: "Yes — we don't serve alcohol but you can bring your own (corkage applies). Ask our team for details." },
@@ -114,7 +114,7 @@ export default function ContactPage() {
           <div className="overflow-hidden rounded-2xl shadow-sm ring-1 ring-teak/10">
             <iframe
               src={SITE.googleMapsEmbedUrl}
-              title="Google Map showing Thai Courtyard at 105 Walton Road, West Molesey — near Hampton Court Palace"
+              title="Google Map showing Thai Courtyard at 105 Walton Road, East Molesey — near Hampton Court Palace"
               className="h-[340px] w-full border-0 sm:h-[400px]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

@@ -33,7 +33,7 @@ const TEMPLATES: { id: TemplateId; label: string; desc: string; needsDish: boole
   { id: "dish", label: "Dish spotlight", desc: "Showcase one dish — great for Pad Thai, Massaman, etc.", needsDish: true },
   { id: "express", label: "Express Lunch", desc: "Tue–Sat 12–15 • £9.95–£11.50 • curry + crackers + drink", needsDish: false },
   { id: "collection", label: "Order for collection", desc: "Tonight’s collection push — ready in ~20 mins", needsDish: false },
-  { id: "weekend", label: "Weekend in Molesey", desc: "Weekend family & friends — West Molesey", needsDish: false },
+  { id: "weekend", label: "Weekend in Molesey", desc: "Weekend family & friends — East Molesey", needsDish: false },
   { id: "review", label: "Word of mouth", desc: "Ask for Google review / WhatsApp share", needsDish: false },
   { id: "hours", label: "We’re open", desc: "Tue–Sat 12–21 reminder", needsDish: false },
   { id: "offer", label: "Offer / Special", desc: "Use an active Offer or a custom line", needsDish: false },
@@ -117,7 +117,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
     dish: [
       `${emoji ? "🇹🇭✨ " : ""}The first bite says a lot.`,
       `${emoji ? "🍜 " : ""}The one regulars order before they’ve sat down —`,
-      `${emoji ? "🔥 " : ""}Wok-kissed in West Molesey —`,
+      `${emoji ? "🔥 " : ""}Wok-kissed in East Molesey —`,
     ],
     collection: [
       `${emoji ? "Tonight, let us do the cooking " : "Tonight, let us do the cooking "}—`,
@@ -153,9 +153,9 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "dish" && dish) {
     const bodies = [
-      `${intro.dish[v]}\n\n${dishName}${dishPrice}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our West Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
+      `${intro.dish[v]}\n\n${dishName}${dishPrice}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
       `${intro.dish[v]} ${dishName}${dishPrice}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
-      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, West Molesey KT8 0DR — 5 mins from Hampton Court${custom}`,
+      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — 5 mins from Hampton Court${custom}`,
     ];
     return bodies[v] + hashtags;
   }
@@ -180,7 +180,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "review") {
     const bodies = [
-      `${intro.review[v]}\n\nIf you’ve collected or dined with us in West Molesey, a quick Google review goes further than any advert. It helps neighbours find a local, family-run kitchen that cooks everything to order — and it keeps us going while business is quieter.${custom}\n\n${ctaLine}\n${emoji ? "💛 " : ""}Thank you — every word and share truly counts. — The Thai Courtyard family`,
+      `${intro.review[v]}\n\nIf you’ve collected or dined with us in East Molesey, a quick Google review goes further than any advert. It helps neighbours find a local, family-run kitchen that cooks everything to order — and it keeps us going while business is quieter.${custom}\n\n${ctaLine}\n${emoji ? "💛 " : ""}Thank you — every word and share truly counts. — The Thai Courtyard family`,
       `${intro.review[v]} a minute of your time makes a real difference.\n\nShare us with a friend in Thames Ditton, Hampton, Esher or Teddington, or tap to leave stars on Google. Your words help our small team stay visible to the community we love to feed.${custom}\n\n${ctaLine}\n${emoji ? "📣 " : ""}Share with a friend → ${SITE.url}`,
       `Loved your night? ${emoji ? "Tell Molesey. " : "Tell Molesey. "}\n\n${intro.review[v]} Your review on Google keeps authentic Thai in KT8 discoverable — and tells our chefs their wok work mattered.${custom}\n\n${ctaLine}\n${emoji ? "⭐ " : ""}We read every single one.`,
     ];
@@ -214,7 +214,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
     const priceLine = `Veg/Tofu £9.95 · Chicken/Pork £10.50 · Beef/King Prawns £11.50`;
     const bodies = [
       `${intro.express[v]}\n\n${expressLine}\n${menuLine}\n${priceLine}\n\nFresh Thai, cooked to order in your lunch hour on Walton Road — light enough for a break, generous enough to keep you going. See menu in store for full details.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · Tue–Sat 12–21 (lunch 12–15)`,
-      `${intro.express[v]} Express Lunch at Thai Courtyard — 12–3, Tue–Sat.\n\n${menuLine}\n${priceLine} — dine in at 105 Walton Road or order for collection. All freshly cooked, not pre-made. Perfect for your West Molesey lunch break.${custom}\n\n${ctaLine}\n${emoji ? "🕛 " : ""}Tue–Sat 12:00–15:00 · ${SITE.phoneDisplay}`,
+      `${intro.express[v]} Express Lunch at Thai Courtyard — 12–3, Tue–Sat.\n\n${menuLine}\n${priceLine} — dine in at 105 Walton Road or order for collection. All freshly cooked, not pre-made. Perfect for your East Molesey lunch break.${custom}\n\n${ctaLine}\n${emoji ? "🕛 " : ""}Tue–Sat 12:00–15:00 · ${SITE.phoneDisplay}`,
       `Your Thai lunch hour — done right ${emoji ? "✨" : ""}\n\n${expressLine}\n${menuLine}\n${priceLine}\n\nSkip the sandwich. Walk in, fire the wok, back at your desk with something fragrant. BYOB for dine-in lunch, pay on collection for takeaway.${custom}\n\n${ctaLine}`,
     ];
     return bodies[v] + hashtags;

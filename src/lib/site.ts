@@ -12,16 +12,16 @@ export const OPENING_HOURS: Record<number, { open: string; close: string } | nul
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
 const placeId = process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID || "";
-const mapsQuery = encodeURIComponent("Thai Courtyard, 105 Walton Road, West Molesey KT8 0DR");
+const mapsQuery = encodeURIComponent("Thai Courtyard, 105 Walton Road, East Molesey KT8 0DR");
 
 export const SITE = {
   name: "Thai Courtyard",
-  fullName: "Thai Courtyard West Molesey",
-  tagline: "Authentic Thai Cuisine in the Heart of West Molesey",
+  fullName: "Thai Courtyard East Molesey",
+  tagline: "Authentic Thai Cuisine in the Heart of East Molesey",
   description:
-    "Authentic Thai restaurant on Walton Road, West Molesey — warm, cosy and family-friendly. Dine in, book a table or order Thai takeaway online for collection. Pay on collection. Near Hampton Court Palace, Surrey KT8.",
+    "Authentic Thai restaurant on Walton Road, East Molesey — warm, cosy and family-friendly. Dine in, book a table or order Thai takeaway online for collection. Pay on collection. Near Hampton Court Palace, Surrey KT8.",
   shortDescription:
-    "Authentic Thai restaurant in West Molesey, Surrey — dine in, takeaway collection & Deliveroo delivery. Fresh, fragrant Thai food cooked to order.",
+    "Authentic Thai restaurant in East Molesey, Surrey — dine in, takeaway collection & Deliveroo delivery. Fresh, fragrant Thai food cooked to order.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.thaicourtyardmolesey.co.uk").replace(/\/$/, ""),
   phoneDisplay: "020 8941 3595",
   phoneHref: "tel:+442089413595",
@@ -29,12 +29,12 @@ export const SITE = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "info@thaicourtyardmolesey.co.uk",
   address: {
     street: "105 Walton Road",
-    locality: "West Molesey",
+    locality: "East Molesey",
     region: "Surrey",
     postcode: "KT8 0DR",
     country: "GB",
   },
-  addressLine: "105 Walton Road, West Molesey, KT8 0DR",
+  addressLine: "105 Walton Road, East Molesey, KT8 0DR",
   geo: { lat: 51.40061537335302, lng: -0.35573498220902167 },
   // Extended geo for local SEO
   areaServed: [
@@ -73,7 +73,7 @@ export const SITE = {
   currenciesAccepted: "GBP",
   paymentAccepted: "Cash, Credit Card, Debit Card",
   servesCuisine: ["Thai", "Asian"] as const,
-  foundingLocation: "West Molesey, Surrey",
+  foundingLocation: "East Molesey, Surrey",
   // Facebook — used for og:type / fb:app_id warnings in Sharing Debugger
   facebookAppId: "1425131170092580",
   facebookPageId: "ThaiCourtyardMolesey",
