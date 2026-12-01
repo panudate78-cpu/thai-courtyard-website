@@ -48,6 +48,18 @@ function dishHashtag(name: string) {
   return "#" + name.replace(/[^a-zA-Z0-9]/g, "");
 }
 
+function dishCookingPhrase(dish: SocialDish): string {
+  const n = dish.name.toLowerCase();
+  const cat = dish.categoryName.toLowerCase();
+  if (n.includes("steamed") || n.includes("seabass")) return "steamed to order";
+  if (n.includes("dumpling") || n.includes("spring roll") || n.includes("cracker")) return "crisped to order";
+  if (cat.includes("curry") || n.includes("curry") || cat.includes("soup") || n.includes("tom yum") || n.includes("tom kha") || n.includes("phanaeng")) return "simmered to order";
+  if (cat.includes("salad") || n.includes("larb") || n.includes("yum")) return "tossed fresh to order";
+  if (cat.includes("noodle") || cat.includes("stir") || n.includes("pad ") || n.includes("wok")) return "wok-tossed to order";
+  if (n.includes("duck") || n.includes("seabass") || n.includes("lemongrass")) return "grilled to order";
+  return "cooked to order";
+}
+
 function coreHashtags(dish?: SocialDish) {
   const base = [
     "#ThaiCourtyard",
@@ -156,7 +168,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
     const bodies = [
       `${intro.dish[v]}\n\n${dishName}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
       `${intro.dish[v]} ${dishName}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
-      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
+      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}\n\n${dishDesc} — ${dishCookingPhrase(dish)}, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
     ];
     return bodies[v] + hashtags;
   }
