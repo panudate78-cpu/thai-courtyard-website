@@ -135,7 +135,7 @@ export default async function HomePage() {
   const HOME_FAQS: { question: string; answer: string }[] = [
     {
       question: "Where is Thai Courtyard located?",
-      answer: "Thai Courtyard is at 105 Walton Road, East Molesey, Surrey KT8 0DR — a two-minute walk from Hampton Court Palace, near Bushy Park and Molesey Heath. We're easy to find on Walton Road, the main route through East Molesey.",
+      answer: "Thai Courtyard is at 105 Walton Road, West Molesey, Surrey KT8 0DR — a two-minute walk from Hampton Court Palace, near Bushy Park and Molesey Heath. We're easy to find on Walton Road, the main route through East Molesey.",
     },
     {
       question: "What are your opening hours?",

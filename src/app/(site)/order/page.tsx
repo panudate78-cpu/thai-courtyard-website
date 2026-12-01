@@ -48,7 +48,7 @@ const ORDER_FAQS = [
   { question: "How quickly can I collect?", answer: "Orders are normally ready from ~20 minutes (see the lead time at the top of the order page). During busy periods it may be slightly longer — your chosen slot is confirmed at checkout." },
   { question: "Do you offer delivery?", answer: "Yes — for home delivery, order via Deliveroo. Our collection service is for picking up from the restaurant at 105 Walton Road, KT8 0DR." },
   { question: "What if I have allergies or dietary needs?", answer: "Add a note at checkout and tell our team when you collect. Menu badges (V, VG, GF etc.) are a guide only; we handle allergens in the kitchen and can't guarantee any dish is completely allergen-free, but we'll always advise." },
-  { question: "Where do I collect from?", answer: "Thai Courtyard, 105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace. Free on-street parking nearby; Hampton Court Station is a 5-minute walk." },
+  { question: "Where do I collect from?", answer: "Thai Courtyard, 105 Walton Road, West Molesey KT8 0DR — near Hampton Court Palace. Free on-street parking nearby; Hampton Court Station is a 5-minute walk." },
 ];
 
 export default async function OrderPage({ searchParams }: { searchParams: Promise<{ item?: string | string[] }> }) {
@@ -106,7 +106,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       <FaqSection items={ORDER_FAQS} heading="Ordering FAQs — collection takeaway" />
       <section className="py-10">
         <div className="container-x text-center text-xs leading-relaxed text-charcoal/50">
-          Serving East Molesey, West Molesey, Hampton Court, Thames Ditton, Hampton, Teddington, Esher, Walton & Hersham. 105 Walton Road, East Molesey KT8 0DR • <a href={SITE.phoneHref} className="font-semibold text-teak hover:underline">{SITE.phoneDisplay}</a> • Near Hampton Court Palace & Bushy Park.
+          Serving East Molesey, West Molesey, Hampton Court, Thames Ditton, Hampton, Teddington, Esher, Walton & Hersham. 105 Walton Road, West Molesey KT8 0DR • <a href={SITE.phoneHref} className="font-semibold text-teak hover:underline">{SITE.phoneDisplay}</a> • Near Hampton Court Palace & Bushy Park.
         </div>
       </section>
     </>

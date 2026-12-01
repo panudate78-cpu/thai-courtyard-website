@@ -68,7 +68,7 @@ export const LIVE_SEO_PAGES: LiveSeoPage[] = [
     label: "Contact",
     metaTitle: "Contact & Opening Hours | Thai Courtyard East Molesey",
     metaDescription:
-      "Find Thai Courtyard at 105 Walton Road, East Molesey, KT8 0DR. Open Tuesday to Saturday 12:00–21:00. Call 020 8941 3595 or send us a message.",
+      "Find Thai Courtyard at 105 Walton Road, West Molesey, KT8 0DR. Open Tuesday to Saturday 12:00–21:00. Call 020 8941 3595 or send us a message.",
     structuredData: ["BreadcrumbList"],
   },
 ];
