@@ -60,7 +60,7 @@ export function AreasServed() {
             Your local Thai — East Molesey, Hampton Court & beyond
           </h2>
           <p className="mt-4 leading-relaxed text-charcoal/70">
-            Tucked on Walton Road (KT8 0DR), a two-minute stroll from Hampton Court Palace and Bushy Park, Thai Courtyard is the
+            Tucked on Walton Road (KT8 0DR), a short drive from Hampton Court Palace and Bushy Park and about 1 mile from Hampton Court Station, Thai Courtyard is the
             go-to Thai restaurant for East Molesey, West Molesey, Thames Ditton, Hampton, Teddington, Esher and Walton-on-Thames. Whether
             you&apos;re searching for <em>Thai takeaway near me</em>, <em>best Thai near Hampton Court</em> or a cosy spot for a family
             dinner in Surrey, you&apos;ll find freshly cooked Thai food here — dine-in, collection or Deliveroo delivery.
@@ -76,7 +76,7 @@ export function AreasServed() {
         </div>
         <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-relaxed text-charcoal/50">
           Hampton Court Palace • Bushy Park • Molesey Heath • River Thames • Thames Ditton • Hampton Station • East Molesey High Street — all
-          within a short drive or walk of Thai Courtyard, 105 Walton Road.
+          within a short drive of Thai Courtyard, 105 Walton Road.
         </p>
       </div>
     </section>

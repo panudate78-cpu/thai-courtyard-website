@@ -110,7 +110,7 @@ const MENU_FAQS = [
   { question: "Can I order takeaway for collection?", answer: "Yes. Order online at /order, choose your dishes and collection time (ready from ~20 minutes), then pay in the restaurant by cash or card when you collect. You can also order for Deliveroo delivery." },
   { question: "Do you have vegetarian, vegan and gluten-free options?", answer: "Many dishes can be made with tofu or vegetables and are marked V / VG / GF on the menu as a guide. Please tell us about allergies when ordering — our kitchen handles nuts, gluten, shellfish and more, so we can't guarantee any dish is completely allergen-free." },
   { question: "What is the Express Lunch Menu?", answer: "Tuesday–Saturday, 12:00–15:00 — choose a curry, stir-fry, noodle or rice dish with prawn crackers and a soft drink from £9.95 (vegetable/tofu), £10.50 (chicken/pork) or £11.50 (beef/king prawns). See in store for full details." },
-  { question: "Where are you located?", answer: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace. Two minutes from Hampton Court Station and Bushy Park. Easy for Hampton, Thames Ditton, Esher, Walton and Surbiton." },
+  { question: "Where are you located?", answer: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace, about 1 mile from Hampton Court Station and close to Bushy Park. Easy for Hampton, Thames Ditton, Esher, Walton and Surbiton." },
 ];
 
 export default async function MenuPage() {

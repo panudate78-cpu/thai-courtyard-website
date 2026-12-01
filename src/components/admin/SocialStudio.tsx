@@ -172,7 +172,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
   if (template === "weekend") {
     const bodies = [
       `${intro.weekend[v]}\n\nLet us host. Thai Courtyard is cosy, family-run and about 1 mile from Hampton Court Station — dine in on Walton Road or order for collection if you’re staying in. BYOB-friendly, flavour-packed, cooked to order.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · ${SITE.hoursSummary}`,
-      `${intro.weekend[v]}\n\nFrom slow-cooked Massaman to fiery Tom Yum, silk noodles to crisp starters — bring the people you love, we’ll bring the fragrance. Book a table or pre-order for collection.${custom}\n\n${ctaLine}\n${emoji ? "🚗 " : ""}Thames Ditton · Hampton · Esher · Teddington — all a few minutes away`,
+      `${intro.weekend[v]}\n\nFrom slow-cooked Massaman to fiery Tom Yum, silk noodles to crisp starters — bring the people you love, we’ll bring the fragrance. Book a table or pre-order for collection.${custom}\n\n${ctaLine}\n${emoji ? "🚗 " : ""}Thames Ditton · Hampton · Esher · Teddington — all a short drive away`,
       `${intro.weekend[v]} we’ve saved your seat — or your takeaway slot.\n\nBushy Park walk then Thai? Hampton Court day then a feast? We’re open ${SITE.hoursSummary.toLowerCase()} for dine-in and collection, pay on collection.${custom}\n\n${ctaLine}`,
     ];
     return bodies[v] + hashtags;

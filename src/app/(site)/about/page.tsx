@@ -60,7 +60,7 @@ const VALUES = [
 
 const ABOUT_FAQS = [
   { question: "What makes Thai Courtyard different?", answer: "We're a cosy, family-friendly neighbourhood restaurant on Walton Road. Every dish is cooked fresh to order, balancing hot, sour, salty and sweet the traditional Thai way — not batch-cooked. Warm hospitality is as important as flavour." },
-  { question: "Are you near Hampton Court Palace?", answer: "Yes — we're a short stroll from Hampton Court Palace, minutes from Hampton Court Station and Bushy Park. Many visitors combine a palace or park visit with lunch or dinner here." },
+  { question: "Are you near Hampton Court Palace?", answer: "Yes — we're a short drive from Hampton Court Palace, about 1 mile from Hampton Court Station and close to Bushy Park. Many visitors combine a palace or park visit with lunch or dinner here." },
   { question: "Can I bring my own alcohol?", answer: "Yes. We're BYOB — bring your own alcoholic drinks and enjoy them with your meal. Corkage charges apply, please ask our team." },
 ];
 
@@ -77,7 +77,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="Our story"
         title="About Thai Courtyard"
-        intro="A cosy Thai restaurant on Walton Road, East Molesey — authentic cuisine, warm hospitality and freshly prepared dishes, minutes from Hampton Court Palace."
+        intro="A cosy Thai restaurant on Walton Road, East Molesey — authentic cuisine, warm hospitality and freshly prepared dishes, a short drive from Hampton Court Palace."
         image={IMG.thaiSpread}
       />
 
@@ -93,7 +93,7 @@ export default function AboutPage() {
                 Thai Courtyard is a cosy Thai restaurant offering authentic cuisine, warm hospitality and freshly prepared dishes — loved by locals across East Molesey, Hampton Court, Thames Ditton and beyond.
               </p>
               <p>
-                Tucked away on Walton Road, a short stroll from Hampton Court, our restaurant brings together traditional
+                Tucked away on Walton Road, a short drive from Hampton Court Palace, our restaurant brings together traditional
                 Thai hospitality and the relaxed comfort of modern British dining. It&apos;s the kind of place where
                 neighbours become regulars, and every guest is welcomed like family.
               </p>
