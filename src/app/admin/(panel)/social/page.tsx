@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageIntro } from "@/components/admin/business/widgets";
 import { SocialStudio } from "@/components/admin/SocialStudio";
+import { imageForDishName } from "@/lib/image-manifest";
 import { getMenu } from "@/lib/menu";
 import { getOffers } from "@/lib/offers";
 
@@ -18,6 +19,7 @@ export default async function SocialPage() {
         description: i.description,
         pricePence: i.pricePence,
         categoryName: c.name,
+        imageSrc: imageForDishName(i.name),
       }))
     )
     .slice(0, 300); // safety cap

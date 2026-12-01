@@ -14,6 +14,7 @@ export type SocialDish = {
   description: string | null;
   pricePence: number;
   categoryName: string;
+  imageSrc: string | null;
 };
 
 export type SocialOffer = {
@@ -153,9 +154,9 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "dish" && dish) {
     const bodies = [
-      `${intro.dish[v]}\n\n${dishName}${dishPrice}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
-      `${intro.dish[v]} ${dishName}${dishPrice}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
-      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
+      `${intro.dish[v]}\n\n${dishName}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
+      `${intro.dish[v]} ${dishName}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
+      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
     ];
     return bodies[v] + hashtags;
   }
@@ -262,6 +263,8 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
   const [withEmoji, setWithEmoji] = useState(true);
   const [withHashtags, setWithHashtags] = useState(true);
   const [publishImage, setPublishImage] = useState<string | null>(null);
+  const [dishImageDataUrl, setDishImageDataUrl] = useState<string | null>(null);
+  const [dishImageLoading, setDishImageLoading] = useState(false);
   const [publishing, setPublishing] = useState<number | null>(null);
   const [publishMsg, setPublishMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [fbConfig, setFbConfig] = useState<{ configured: boolean; tokenSet: boolean; pageIdSet: boolean; pageIdPreview: string | null; tokenHealthy: boolean | null; tokenError: string | null } | null>(null);
@@ -276,6 +279,68 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
     if (template === "dish" && !dish && dishes[0]) setDishId(dishes[0].id);
     if (template === "offer" && !offer && offers[0]) setOfferId(offers[0].id);
   }, [template, dish, dishes, offer, offers]);
+
+  // Auto-select dish photo when Dish spotlight is active — uses site gallery image if the dish has one
+  useEffect(() => {
+    if (template !== "dish" || !dish?.imageSrc) {
+      setDishImageDataUrl(null);
+      setDishImageLoading(false);
+      return;
+    }
+    const src = dish.imageSrc;
+    let cancelled = false;
+    setDishImageLoading(true);
+    (async () => {
+      try {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error("fetch failed");
+        const blob = await res.blob();
+        const dataUrl: string = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(typeof r.result === "string" ? r.result : "");
+          r.onerror = () => reject(new Error("read failed"));
+          r.readAsDataURL(blob);
+        });
+        // If very large (>1.2MB) or huge dimensions, compress via canvas like handleFile does
+        if (!cancelled) {
+          if (dataUrl.length > 1_200_000 && typeof document !== "undefined") {
+            try {
+              const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const i = new Image();
+                i.onload = () => resolve(i);
+                i.onerror = () => reject(new Error("img load failed"));
+                i.src = dataUrl;
+              });
+              const max = 1280;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > max || h > max) {
+                if (w > h) { h = Math.round((h * max) / w); w = max; }
+                else { w = Math.round((w * max) / h); h = max; }
+                const canvas = document.createElement("canvas");
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                if (ctx) {
+                  ctx.drawImage(img, 0, 0, w, h);
+                  const out = canvas.toDataURL("image/jpeg", 0.82);
+                  if (out.length < dataUrl.length) {
+                    setDishImageDataUrl(out);
+                    return;
+                  }
+                }
+              }
+            } catch {}
+          }
+          setDishImageDataUrl(dataUrl);
+        }
+      } catch {
+        if (!cancelled) setDishImageDataUrl(null);
+      } finally {
+        if (!cancelled) setDishImageLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [template, dish?.imageSrc]);
 
   // Config check — warn up front if Facebook isn't wired up
   useEffect(() => {
@@ -304,6 +369,12 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
 
   const insta = useMemo(() => [1, 2, 3].map((n) => buildCopy(input, "instagram", n as 1 | 2 | 3)), [input]);
   const facebook = useMemo(() => [1, 2, 3].map((n) => buildCopy(input, "facebook", n as 1 | 2 | 3)), [input]);
+
+  // Effective image — manual upload wins, otherwise auto dish photo (if Dish spotlight has a gallery image)
+  const autoDishPreviewSrc = template === "dish" && dish?.imageSrc ? dish.imageSrc : null;
+  const effectivePreviewSrc = publishImage ?? autoDishPreviewSrc ?? DEFAULT_FB_IMAGE;
+  const effectiveImageDataUrlForPublish = publishImage ?? (template === "dish" ? dishImageDataUrl : null);
+  const usingAutoDishImage = !publishImage && !!autoDishPreviewSrc;
 
   async function compressToDataUrl(file: File): Promise<string> {
     // Fast path for tiny files: just read
@@ -393,12 +464,13 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
     setPublishMsg(null);
     try {
       if (!caption.trim()) throw new Error("Caption is empty.");
-      if (publishImage && publishImage.length > 5_500_000) throw new Error("Image is still too large — pick a smaller photo.");
+      const imageToSend = effectiveImageDataUrlForPublish;
+      if (imageToSend && imageToSend.length > 5_500_000) throw new Error("Image is still too large — pick a smaller photo.");
       const res = await fetch("/api/admin/social/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ caption, imageData: publishImage }),
+        body: JSON.stringify({ caption, imageData: imageToSend }),
       });
       const text = await res.text();
       let data: { ok?: boolean; id?: string; error?: string; note?: string; usedDefaultImage?: boolean; via?: string } = {};
@@ -618,7 +690,11 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
               <div className="adm-card overflow-hidden border-dashed bg-white">
                 <div className="p-4">
                   <p className="flex items-center gap-2 text-sm font-semibold"><Upload className="h-4 w-4 text-gold-deep" /> Post image <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900">Auto-default fixes blank card</span></p>
-                  <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews. <strong className="font-semibold text-charcoal">If you don't upload, we automatically use our Thai spread photo</strong> so your Facebook post never shows that blank white box you saw. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook. Max 4 MB (we compress larger files for you).</p>
+                  {template === "dish" && dish?.imageSrc ? (
+                    <p className="mt-1 text-xs leading-5 text-black/55"><strong className="font-semibold text-emerald-900">Auto-selected: {dish.name} photo</strong> — we’ll use the gallery image for this dish so you don’t need to upload. The preview below shows it — upload a different photo above to override. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook.</p>
+                  ) : (
+                    <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews. <strong className="font-semibold text-charcoal">If you don't upload, we automatically use our Thai spread photo</strong> so your Facebook post never shows that blank white box you saw. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook. Max 4 MB (we compress larger files for you).</p>
+                  )}
                   <label
                     onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                     onDragLeave={() => setDragOver(false)}
@@ -633,8 +709,16 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   {publishImage ? (
                     <div className="mt-3 flex items-center gap-3">
                       <img src={publishImage} alt="Publish preview" className="h-16 w-24 rounded-lg object-cover ring-1 ring-black/10" />
-                      <button type="button" onClick={() => setPublishImage(null)} className="adm-btn">Use default instead</button>
+                      <button type="button" onClick={() => setPublishImage(null)} className="adm-btn">{usingAutoDishImage ? "Use dish photo instead" : "Use default instead"}</button>
                       <span className="text-xs text-black/50">{Math.round(publishImage.length / 1024)} KB · will post as Facebook photo</span>
+                    </div>
+                  ) : template === "dish" && dish?.imageSrc ? (
+                    <div className="mt-3 flex items-center gap-3 rounded-xl bg-emerald-50 p-3 ring-1 ring-emerald-200">
+                      <img src={dish.imageSrc} alt={`${dish.name} photo`} className="h-16 w-24 rounded-lg object-cover ring-1 ring-black/10" />
+                      <div className="text-xs leading-5">
+                        <p className="font-semibold text-emerald-900">Using {dish.name} photo — automatic</p>
+                        <p className="text-black/60">{dishImageLoading ? "Loading for publish…" : dishImageDataUrl ? `${Math.round(dishImageDataUrl.length / 1024)} KB ready — will post as Facebook photo` : "We’ll publish this dish photo. Upload above to use a different image."} Auto-shares to IG.</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="mt-3 flex items-center gap-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
@@ -696,15 +780,15 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-bold tracking-wide text-black/50 uppercase">Variant {String.fromCharCode(65 + i)} · {text.length} chars</p>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => publish(text, 100 + i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#166fe5] disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with our Thai spread photo — never blank"}>
+                      <button type="button" onClick={() => publish(text, 100 + i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#166fe5] disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : usingAutoDishImage ? `Publishes ${dish?.name ?? "dish"} photo — automatic` : "Publishes with our Thai spread photo — never blank"}>
                         {publishing === 100 + i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        {publishing === 100 + i ? "Publishing…" : publishImage ? "Publish + IG" : "Publish with Thai spread + IG"}
+                        {publishing === 100 + i ? "Publishing…" : publishImage ? "Publish + IG" : usingAutoDishImage ? "Publish with dish photo + IG" : "Publish with Thai spread + IG"}
                       </button>
                       <CopyButton text={text} />
                     </div>
                   </div>
-                  <img src={publishImage || DEFAULT_FB_IMAGE} alt="Post preview" className="mt-3 aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10" />
-                  {!publishImage && <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default — upload your own in “Post image” to override</p>}
+                  <img src={effectivePreviewSrc} alt="Post preview" className="mt-3 aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/10" />
+                  {!publishImage && usingAutoDishImage ? <p className="mt-1.5 text-center text-[11px] font-medium text-emerald-700">Auto dish photo — {dish?.name} — upload to override</p> : !publishImage ? <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default — upload your own in “Post image” to override</p> : null}
                   <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-cream p-3 text-sm leading-6 text-charcoal ring-1 ring-black/5">
                     {text}
                   </pre>
@@ -730,15 +814,15 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-bold tracking-wide text-black/50 uppercase">Variant {String.fromCharCode(65 + i)} · {text.length} chars</p>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => publish(text, i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-pink-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with Thai spread default — always a picture"}>
+                      <button type="button" onClick={() => publish(text, i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-pink-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : usingAutoDishImage ? `Publishes ${dish?.name ?? "dish"} photo — automatic` : "Publishes with Thai spread default — always a picture"}>
                         {publishing === i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        {publishing === i ? "Publishing…" : "Publish + IG"}
+                        {publishing === i ? "Publishing…" : publishImage ? "Publish + IG" : usingAutoDishImage ? "Publish with dish photo + IG" : "Publish + IG"}
                       </button>
                       <CopyButton text={text} />
                     </div>
                   </div>
-                  <img src={publishImage || DEFAULT_FB_IMAGE} alt="Post preview" className="mt-3 aspect-square w-full rounded-xl object-cover ring-1 ring-black/10" />
-                  {!publishImage && <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default square crop</p>}
+                  <img src={effectivePreviewSrc} alt="Post preview" className="mt-3 aspect-square w-full rounded-xl object-cover ring-1 ring-black/10" />
+                  {!publishImage && usingAutoDishImage ? <p className="mt-1.5 text-center text-[11px] font-medium text-emerald-700">Auto dish photo square crop</p> : !publishImage ? <p className="mt-1.5 text-center text-[11px] font-medium text-black/45">House default square crop</p> : null}
                   <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-cream p-3 text-sm leading-6 text-charcoal ring-1 ring-black/5">
                     {text}
                   </pre>
@@ -766,7 +850,7 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
           </section>
 
           <div className="flex items-center gap-2 text-xs text-black/45">
-            <Sparkles className="h-3.5 w-3.5" /> Facebook is primary — every post now includes a picture (your upload or our Thai spread fallback) so you never get that blank white card. Instagram gets the image automatically when “Auto-share to Instagram” is on in Business Suite.
+            <Sparkles className="h-3.5 w-3.5" /> Facebook is primary — every post now includes a picture (your upload, auto dish photo for Dish spotlight, or Thai spread fallback) so you never get that blank white card. Instagram gets the image automatically when “Auto-share to Instagram” is on in Business Suite.
           </div>
         </div>
       </div>

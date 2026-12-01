@@ -150,3 +150,36 @@ export const IMG = {
     "blurDataURL": ""
   }
 } satisfies Record<string, SiteImage>;
+
+/** Best-effort mapping from dish name → site gallery photo. Returns null if no good match — caller falls back to hero-spread. */
+export function imageForDishName(name: string): string | null {
+  const n = name.toLowerCase();
+  if (n.includes("pad thai")) return IMG.padThai.src;
+  if (n.includes("green curry")) return IMG.greenCurry.src;
+  if (n.includes("red curry")) return IMG.redCurry.src;
+  if (n.includes("phanaeng") || n.includes("phanaeng") || n.includes("panang") || n.includes("massaman")) return IMG.redCurry.src;
+  if (n.includes("satay")) return IMG.satay.src;
+  if (n.includes("spring roll")) return IMG.rolls.src;
+  if (n.includes("sesame roll")) return IMG.rolls.src;
+  if (n.includes("dumpling")) return IMG.dumplings.src;
+  if (n.includes("prawn cracker")) return IMG.squid.src;
+  if (n.includes("squid") || n.includes("szechuan peppercorn")) return IMG.squid.src;
+  if (n.includes("salt & pepper") || n.includes("salt and pepper")) return IMG.squid.src;
+  if (n.includes("wing") || n.includes("ribs")) return IMG.wings.src;
+  if (n.includes("fishcake")) return IMG.squid.src;
+  if (n.includes("mussel")) return IMG.stirFry.src;
+  if (n.includes("seabass") || n.includes("sea bass")) return IMG.seabass.src;
+  if (n.includes("tamarind duck") || (n.includes("duck") && !n.includes("dumpling"))) return IMG.duck.src;
+  if (n.includes("lemongrass") || n.includes("lemon grass")) return IMG.lemongrass.src;
+  if (n.includes("pad kee mao") || n.includes("pad si-ew") || n.includes("pad mee") || n.includes("drunken")) return IMG.noodles.src;
+  if (n.includes("seafood stir") || (n.includes("stir fry") && n.includes("seafood"))) return IMG.stirFry.src;
+  if (n.includes("cashew")) return IMG.garlicPepper.src;
+  if (n.includes("pad k") || n.includes("pad grapow") || n.includes("pad khing") || n.includes("pad kratiem") || n.includes("pad pak") || n.includes("sweet & sour")) return IMG.garlicPepper.src;
+  if (n.includes("yum yum") || n.includes(" larb") || n.includes("salad")) return IMG.salad.src;
+  if (n.includes("beef salad")) return IMG.beefSalad.src;
+  if (n.includes("fried rice") || n.includes("jasmine rice") || n.includes("coconut rice") || n.includes("egg noodle") || n.includes("roti")) return IMG.thaiSpread.src;
+  if (n.includes("curry")) return IMG.greenCurry.src;
+  if (n.includes("noodle") || n.includes("pad ")) return IMG.noodles.src;
+  if (n.includes("stir")) return IMG.stirFry.src;
+  return null;
+}
