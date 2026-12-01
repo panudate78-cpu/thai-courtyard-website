@@ -41,9 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CONTACT_FAQS = [
-  { question: "Where exactly are you?", answer: "105 Walton Road, East Molesey, Surrey KT8 0DR. We're on Walton Road, the main road through East Molesey — a few seconds from Hampton Court Palace and Hampton Court Station. Look for the Thai Courtyard signage; free on-street parking nearby." },
+  { question: "Where exactly are you?", answer: "105 Walton Road, East Molesey, Surrey KT8 0DR. We're on Walton Road, the main road through East Molesey — a few seconds from Hampton Court Palace, about 1 mile from Hampton Court Station. Look for the Thai Courtyard signage; free on-street parking nearby." },
   { question: "What are your opening hours?", answer: "Tuesday to Saturday 12:00–21:00 (last collection orders before 21:00). Closed Sunday and Monday. For same-day bookings or orders, please call 020 8941 3595." },
-  { question: "Is there parking nearby?", answer: "Yes — on-street parking on Walton Road and surrounding residential roads, plus nearby public car parks around Hampton Court and East Molesey. We're also a short walk from Hampton Court train station and local buses." },
+  { question: "Is there parking nearby?", answer: "Yes — on-street parking on Walton Road and surrounding residential roads, plus nearby public car parks around Hampton Court and East Molesey. We're about 1 mile from Hampton Court Station (a short drive) and well-served by local buses." },
   { question: "Are you BYOB?", answer: "Yes — we don't serve alcohol but you can bring your own (corkage applies). Ask our team for details." },
 ];
 
@@ -134,7 +134,7 @@ export default function ContactPage() {
             <DeliverooButton />
           </div>
           <div className="rounded-2xl border border-gold/20 bg-gold/5 p-5 text-sm leading-relaxed text-charcoal/75">
-            <strong className="font-semibold">Coming from further afield?</strong> Easy for Thames Ditton, Hampton, Teddington, Esher, Walton-on-Thames, Hersham, Surbiton & Kingston — all within 10–15 mins by car. Hampton Court Station is a 5-minute walk.
+            <strong className="font-semibold">Coming from further afield?</strong> Easy for Thames Ditton, Hampton, Teddington, Esher, Walton-on-Thames, Hersham, Surbiton & Kingston — all within 10–15 mins by car. Hampton Court Station is about 1 mile away.
           </div>
         </div>
 

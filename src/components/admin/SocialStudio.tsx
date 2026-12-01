@@ -155,7 +155,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
     const bodies = [
       `${intro.dish[v]}\n\n${dishName}${dishPrice}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
       `${intro.dish[v]} ${dishName}${dishPrice}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
-      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — 5 mins from Hampton Court${custom}`,
+      `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}${dishPrice}\n\n${dishDesc} — wok-tossed to order, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
     ];
     return bodies[v] + hashtags;
   }
@@ -171,7 +171,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "weekend") {
     const bodies = [
-      `${intro.weekend[v]}\n\nLet us host. Thai Courtyard is cosy, family-run and 5 minutes from Hampton Court Palace — dine in on Walton Road or order for collection if you’re staying in. BYOB-friendly, flavour-packed, cooked to order.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · ${SITE.hoursSummary}`,
+      `${intro.weekend[v]}\n\nLet us host. Thai Courtyard is cosy, family-run and about 1 mile from Hampton Court Station — dine in on Walton Road or order for collection if you’re staying in. BYOB-friendly, flavour-packed, cooked to order.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · ${SITE.hoursSummary}`,
       `${intro.weekend[v]}\n\nFrom slow-cooked Massaman to fiery Tom Yum, silk noodles to crisp starters — bring the people you love, we’ll bring the fragrance. Book a table or pre-order for collection.${custom}\n\n${ctaLine}\n${emoji ? "🚗 " : ""}Thames Ditton · Hampton · Esher · Teddington — all a few minutes away`,
       `${intro.weekend[v]} we’ve saved your seat — or your takeaway slot.\n\nBushy Park walk then Thai? Hampton Court day then a feast? We’re open ${SITE.hoursSummary.toLowerCase()} for dine-in and collection, pay on collection.${custom}\n\n${ctaLine}`,
     ];
@@ -191,7 +191,7 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
     const bodies = [
       `${intro.hours[v]}\n\nWe’re open ${SITE.hoursSummary} on Walton Road — dine in or take away. Fresh Thai, cooked when you order, not before.\n\n${ctaLine}\n${emoji ? "📍 " : ""}${SITE.addressLine} · ${SITE.phoneDisplay}${custom}`,
       `${intro.hours[v]} Tuesday to Saturday, 12:00–21:00.\n\nFrom jasmine rice to jasmine nights — pop in, book ahead, or pre-order for collection. Pay on collection, cash or card.${custom}\n\n${ctaLine}`,
-      `${intro.hours[v]}\n\n${SITE.hoursSummary.toLowerCase()} · 105 Walton Road, KT8 0DR — 5 mins from Hampton Court Station. Your local, family-run Thai, firing the woks daily.${custom}\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} for last-minute tables & collections`,
+      `${intro.hours[v]}\n\n${SITE.hoursSummary.toLowerCase()} · 105 Walton Road, KT8 0DR — about 1 mile from Hampton Court Station. Your local, family-run Thai, firing the woks daily.${custom}\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} for last-minute tables & collections`,
     ];
     return bodies[v] + hashtags;
   }
