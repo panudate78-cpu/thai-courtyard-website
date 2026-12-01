@@ -6,10 +6,11 @@ import { isValidDateString, londonNow } from "@/lib/hours";
 
 export const dynamic = "force-dynamic";
 
-const VALID: Set<string> = new Set(["quickbooks", "xero", "sage", "freeagent", "generic"]);
+const VALID: Set<string> = new Set(["quickbooks", "xero", "sage", "freeagent", "generic", "expenses"]);
 
-function pickProvider(v: string | null): AccountingProvider {
+function pickProvider(v: string | null): AccountingProvider | "expenses" {
   const p = (v || "generic").toLowerCase();
+  if (p === "expenses") return "expenses";
   return (VALID.has(p) ? p : "generic") as AccountingProvider;
 }
 
@@ -29,6 +30,19 @@ export async function GET(req: Request) {
   const e = isValidDateString(end) ? end : today;
   const startIso = s <= e ? s : e;
   const endIso = s <= e ? e : s;
+
+  // Expenses template is static — no DB needed
+  if (provider === "expenses") {
+    const { buildExpensesTemplateCSV } = await import("@/lib/accounting");
+    const { csv, filename } = buildExpensesTemplateCSV(startIso, endIso);
+    return new Response(csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
 
   await ensureDatabase();
 
@@ -80,12 +94,12 @@ export async function GET(req: Request) {
   // Correct order numbers to match lib/format orderNumber (id offset? keep id for now but use same as display)
   // We'll map to Thai-{{id}} pattern which accountants expect; actual invoice no uses id.
   const grossPence = orders.reduce((s, o) => s + o.subtotalPence, 0);
-  const { csv } = buildAccountingCSV(provider, orders);
-  const notes = accountingNotes(provider, startIso, endIso, orders.length, grossPence);
+  const { csv } = buildAccountingCSV(provider as AccountingProvider, orders);
+  const notes = accountingNotes(provider as AccountingProvider, startIso, endIso, orders.length, grossPence);
 
   // Prepend notes as commented lines for Generic, but for provider-specific we ship notes in header comment?
   // We'll add notes as Excel-friendly text preamble for generic only; providers get clean file + notes in filename.
-  const file = PROVIDERS[provider].file.replace(".csv", `-${startIso}-to-${endIso}.csv`);
+  const file = PROVIDERS[provider as AccountingProvider].file.replace(".csv", `-${startIso}-to-${endIso}.csv`);
 
   // For QuickBooks/Xero exact import must be clean; we return clean csv. Show notes on UI.
   return new Response(csv, {

@@ -277,6 +277,97 @@ export function buildAccountingCSV(provider: AccountingProvider, orders: ExportO
   return { csv, ...built, filename };
 }
 
+
+export const EXPENSE_CATEGORIES = [
+  "Produce — Veg & Fruit",
+  "Meat, Fish & Poultry",
+  "Dry Goods & Rice",
+  "Drinks & Packaging",
+  "Cleaning & Consumables",
+  "Fuel & Delivery",
+  "Rent & Rates",
+  "Utilities",
+  "Wages & Staff",
+  "Repairs, Marketing & Other",
+] as const;
+
+export const EXPENSE_PAY_METHODS = ["Cash", "Card", "Bank Transfer", "Direct Debit"] as const;
+
+export const EXPENSES_TEMPLATE_FILE = "petty-cash-expenses-template.csv";
+
+/** One generic, HMRC-friendly expenses / petty-cash template. User fills Gross; we show Net+VAT split hint. */
+export function buildExpensesTemplateCSV(start: string, end: string): { csv: string; columns: string[]; rows: string[][]; filename: string } {
+  const columns = [
+    "Date (DD/MM/YYYY)",
+    "Category",
+    "Supplier",
+    "Description",
+    "Net (£)",
+    "VAT (£)",
+    "Gross (£)",
+    "Payment",
+    "Receipt No / Notes",
+  ];
+  const exampleRows: string[][] = [
+    ["15/04/2026", EXPENSE_CATEGORIES[1], "Booker", "Chicken breast 5kg — zero-rated food", "35.00", "0.00", "35.00", "Card", "INV-001 Example — food is 0% VAT"],
+    ["16/04/2026", EXPENSE_CATEGORIES[3], "Brake Bros", "Takeaway containers 500", "24.00", "4.80", "28.80", "Bank Transfer", "INV-002 Example — packaging 20%"],
+    ["17/04/2026", EXPENSE_CATEGORIES[7], "Octopus Energy", "Electricity Apr", "120.00", "6.00", "126.00", "Direct Debit", "Example — 5% VAT on domestic energy"],
+    ["18/04/2026", EXPENSE_CATEGORIES[0], "New Covent Garden", "Veg box", "45.00", "0.00", "45.00", "Cash", "RCPT-003"],
+  ];
+  // 20 blank rows for the shop to fill in Excel/Sheets
+  const blankRows: string[][] = Array.from({ length: 20 }, () => ["", "", "", "", "", "", "", "", ""]);
+  const rows = [...exampleRows, ...blankRows];
+  const csv = toCSV(columns, rows);
+  // Prefix with a human-readable header comment so the file is self-documenting in Excel
+  const preamble = `\uFEFF"Petty Cash & Expenses — ${start} to ${end} — Fill Gross, we split Net+VAT on import. Categories: ${EXPENSE_CATEGORIES.join(", ")}. Delete example rows before import."\r\n`;
+  // toCSV already has BOM; strip it then prepend our preamble with BOM
+  const body = csv.replace(/^\uFEFF/, "");
+  const filename = `petty-cash-expenses-${start}-to-${end}.csv`;
+  return { csv: `\uFEFF${preamble}${body}`, columns, rows, filename };
+}
+
+export function mtdQuarterLabel(q: number, year: number): string {
+  // UK tax year starts 6 Apr. year = tax year starting year (e.g. 2026 = 6 Apr 2026 – 5 Apr 2027)
+  const labels = [
+    `Q1 6 Apr – 5 Jul ${year}`,
+    `Q2 6 Jul – 5 Oct ${year}`,
+    `Q3 6 Oct ${year} – 5 Jan ${year + 1}`,
+    `Q4 6 Jan – 5 Apr ${year + 1}`,
+  ];
+  return labels[q - 1] || "";
+}
+
+export function mtdQuarterRange(q: number, year: number): { start: string; end: string } {
+  // Returns ISO dates for MTD ITSA quarters (6 Apr based)
+  switch (q) {
+    case 1:
+      return { start: `${year}-04-06`, end: `${year}-07-05` };
+    case 2:
+      return { start: `${year}-07-06`, end: `${year}-10-05` };
+    case 3:
+      return { start: `${year}-10-06`, end: `${year + 1}-01-05` };
+    case 4:
+      return { start: `${year + 1}-01-06`, end: `${year + 1}-04-05` };
+    default:
+      return { start: `${year}-04-06`, end: `${year}-04-05` };
+  }
+}
+
+export function vatQuarterRange(q: number, year: number): { start: string; end: string } {
+  switch (q) {
+    case 1:
+      return { start: `${year}-01-01`, end: `${year}-03-31` };
+    case 2:
+      return { start: `${year}-04-01`, end: `${year}-06-30` };
+    case 3:
+      return { start: `${year}-07-01`, end: `${year}-09-30` };
+    case 4:
+      return { start: `${year}-10-01`, end: `${year}-12-31` };
+    default:
+      return { start: `${year}-01-01`, end: `${year}-12-31` };
+  }
+}
+
 export function accountingNotes(provider: AccountingProvider, start: string, end: string, count: number, grossPence: number): string[] {
   const { netPence, vatPence } = splitVAT(grossPence);
   return [
