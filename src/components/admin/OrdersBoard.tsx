@@ -87,9 +87,7 @@ osc.stop(now + offset + 1.1);
 }
 
 
-function printTicket(order: OrderView) {
-  const w = window.open("", "_blank", "width=420,height=720");
-  if (!w) return;
+function buildTicketHtml(order: OrderView): string {
   const e = escapeHtml;
   const placed = londonDateTime(order.createdAt);
   const rows = order.items
@@ -100,19 +98,103 @@ function printTicket(order: OrderView) {
         }</td><td style="padding:4px 0;text-align:right;vertical-align:top">${formatPrice(i.lineTotalPence)}</td></tr>`,
     )
     .join("");
-  w.document.write(
+  return (
     `<!doctype html><html><head><title>Order #${order.number}</title><style>body{font-family:ui-monospace,Menlo,Consolas,monospace;padding:16px;color:#000}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;font-size:14px}hr{border:0;border-top:1px dashed #000;margin:10px 0}</style></head><body>` +
-      `<h1>THAI COURTYARD</h1><div>COLLECTION ORDER <b>#${order.number}</b></div><hr>` +
-      `<div><b>Collect:</b> ${e(formatDateLong(order.collectionDate))} at ${e(order.collectionTime)}</div>` +
-      `<div><b>Name:</b> ${e(order.customerName)}</div><div><b>Tel:</b> ${e(order.phone)}</div><hr>` +
-      `<table>${rows}</table><hr><table><tr><td><b>TOTAL - PAY ON COLLECTION</b></td><td style="text-align:right"><b>${formatPrice(
-        order.subtotalPence,
-      )}</b></td></tr></table>` +
-      (order.instructions ? `<hr><div><b>NOTES:</b> ${e(order.instructions)}</div>` : "") +
-      `<hr><div style="font-size:12px">Placed ${e(placed.time)} on ${e(formatDateLong(placed.date))}</div>` +
-      `<script>window.onload=function(){window.print();}</script></body></html>`,
+    `<h1>THAI COURTYARD</h1><div>COLLECTION ORDER <b>#${order.number}</b></div><hr>` +
+    `<div><b>Collect:</b> ${e(formatDateLong(order.collectionDate))} at ${e(order.collectionTime)}</div>` +
+    `<div><b>Name:</b> ${e(order.customerName)}</div><div><b>Tel:</b> ${e(order.phone)}</div><hr>` +
+    `<table>${rows}</table><hr><table><tr><td><b>TOTAL - PAY ON COLLECTION</b></td><td style="text-align:right"><b>${formatPrice(
+      order.subtotalPence,
+    )}</b></td></tr></table>` +
+    (order.instructions ? `<hr><div><b>NOTES:</b> ${e(order.instructions)}</div>` : "") +
+    `<hr><div style="font-size:12px">Placed ${e(placed.time)} on ${e(formatDateLong(placed.date))}</div>` +
+    `<script>window.onload=function(){window.print();}</script></body></html>`
   );
+}
+
+function tryRawBTPrint(html: string): boolean {
+  // RawBT shares the same thermal that SumUp uses — no fight, it queues.
+  // Use intent so it works from Chrome PWA (window.open is blocked there).
+  // RawBT docs: intent with S.html or S.text
+  if (typeof navigator === "undefined") return false;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (!isAndroid) return false;
+  try {
+    // Prefer html via base64 to avoid URL length issues; RawBT handles base64 html
+    // Fallback to simple intent with text if base64 not supported
+    const encoded = encodeURIComponent(html);
+    // This intent is caught by RawBT if installed; otherwise Chrome shows error page which we ignore
+    // We also set a timeout to fallback to window.print if RawBT not there
+    const intentUrl = `intent:${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;action=android.intent.action.SEND;type=text/html;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
+    // Use hidden iframe to avoid navigating away from admin
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    iframe.src = intentUrl;
+    document.body.appendChild(iframe);
+    setTimeout(() => {
+      try { document.body.removeChild(iframe); } catch {}
+    }, 1500);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function printViaIframe(html: string): void {
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  iframe.style.visibility = "hidden";
+  document.body.appendChild(iframe);
+  const w = iframe.contentWindow;
+  if (!w) {
+    document.body.removeChild(iframe);
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
   w.document.close();
+  // w.print is called onload inside html, but ensure fallback
+  setTimeout(() => {
+    try { w.focus(); w.print(); } catch {}
+    setTimeout(() => {
+      try { document.body.removeChild(iframe); } catch {}
+    }, 1000);
+  }, 400);
+}
+
+function printTicket(order: OrderView): void {
+  const html = buildTicketHtml(order);
+  // On Android + RawBT (shared with SumUp) — use RawBT intent queue (auto, no popup)
+  if (tryRawBTPrint(html)) {
+    // Also trigger iframe after short delay as fallback if RawBT not installed
+    // If RawBT handled, user will be in RawBT briefly then back; iframe won't hurt
+    setTimeout(() => {
+      // Only fallback if page still visible and RawBT didn't take over
+      // We can't detect, so just do window.open fallback if RawBT failed to capture
+      // Check if document still focused
+      if (document.hasFocus()) {
+        const w = window.open("", "_blank", "width=420,height=720");
+        if (w) {
+          w.document.write(html);
+          w.document.close();
+        } else {
+          printViaIframe(html);
+        }
+      }
+    }, 900);
+    return;
+  }
+  // Desktop / non-Android or RawBT not available — PWA-safe: try window.open, else iframe
+  const w = window.open("", "_blank", "width=420,height=720");
+  if (w) {
+    w.document.write(html);
+    w.document.close();
+  } else {
+    printViaIframe(html);
+  }
 }
 
 type Props = { initialOrders: OrderView[]; scope: "live" | "all"; today: string };
@@ -126,6 +208,10 @@ export function OrdersBoard({ initialOrders, scope, today }: Props) {
   if (typeof window === "undefined") return false;
   return localStorage.getItem("soundOn") === "true";
 });
+  const [autoPrintOn, setAutoPrintOn] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("tc_autoPrint") === "true";
+  });
 
   const [busyId, setBusyId] = useState<number | null>(null);
   const [fresh, setFresh] = useState<number[]>([]);
@@ -135,6 +221,7 @@ export function OrdersBoard({ initialOrders, scope, today }: Props) {
   const known = useRef(new Set(initialOrders.map((o) => o.id)));
   const audio = useRef<AudioContext | null>(null);
   const soundRef = useRef(false);
+  const autoPrintRef = useRef(false);
   const alarmTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 function startAlarm() {
   if (!audio.current) return;
@@ -179,6 +266,14 @@ if (incoming.length) {
   if (soundRef.current && audio.current) {
   playChime(audio.current);
 }
+  // Auto-print via RawBT queue (shares printer with SumUp) — no tap needed
+  if (autoPrintRef.current) {
+    for (const o of incoming) {
+      try {
+        printTicket(o);
+      } catch {}
+    }
+  }
 
   router.refresh();
 }
@@ -226,6 +321,30 @@ localStorage.setItem("soundOn", String(next));
       playChime(audio.current);
     }
   }
+
+  function toggleAutoPrint() {
+    const next = !autoPrintRef.current;
+    autoPrintRef.current = next;
+    setAutoPrintOn(next);
+    localStorage.setItem("tc_autoPrint", String(next));
+    if (next) {
+      // Test that RawBT / print is reachable without wasting paper — just log
+      console.info("[orders] Auto-print enabled — next new order will print via RawBT queue (shared with SumUp)");
+    }
+  }
+
+  // Keep refs in sync with state (for polling callback which closes over refs)
+  useEffect(() => {
+    soundRef.current = soundOn;
+  }, [soundOn]);
+  useEffect(() => {
+    autoPrintRef.current = autoPrintOn;
+  }, [autoPrintOn]);
+  // Init refs from storage on mount
+  useEffect(() => {
+    autoPrintRef.current = localStorage.getItem("tc_autoPrint") === "true";
+    soundRef.current = localStorage.getItem("soundOn") === "true";
+  }, []);
 
   async function setStatus(order: OrderView, status: OrderStatus) {
     if (status === "cancelled" && !window.confirm(`Cancel order #${order.number} for ${order.customerName}?`)) return;
@@ -308,6 +427,16 @@ localStorage.setItem("soundOn", String(next));
         <button type="button" onClick={toggleSound} className={soundOn ? "adm-btn-primary" : "adm-btn"} aria-pressed={soundOn}>
           {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
           {soundOn ? "ORDER ALERTS ACTIVE" : "ENABLE ORDER ALERTS"}
+        </button>
+        <button
+          type="button"
+          onClick={toggleAutoPrint}
+          className={autoPrintOn ? "adm-btn-primary" : "adm-btn"}
+          aria-pressed={autoPrintOn}
+          title={autoPrintOn ? "New online orders will auto-print to your RawBT thermal (shared with SumUp)" : "Tap to auto-print new online orders to RawBT thermal"}
+        >
+          <Printer aria-hidden="true" />
+          {autoPrintOn ? "AUTO-PRINT ON" : "AUTO-PRINT OFF"}
         </button>
         <button type="button" onClick={() => void refresh(true)} className="adm-btn" aria-label="Refresh orders">
           <RefreshCw aria-hidden="true" />
