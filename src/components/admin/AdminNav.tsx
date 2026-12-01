@@ -80,7 +80,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
   const nav = (
     <nav aria-label="Admin">
       {groups.map((group) => (
-        <div key={group.label} className="mb-4">
+        <div key={group.label} className="mb-3">
           <p className="px-3 pb-1 text-[10px] font-semibold tracking-[0.22em] text-cream/40 uppercase">{group.label}</p>
           <ul className="space-y-1">
             {group.links.map(({ href, label, icon: Icon, badge }) => {
@@ -91,7 +91,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
                     href={href}
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
                       active ? "bg-gold text-charcoal" : "text-cream/80 hover:bg-cream/10 hover:text-cream"
                     }`}
                   >
@@ -117,7 +117,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
   );
 
   const footer = (
-    <div className="shrink-0 space-y-1 border-t border-cream/10 pt-4">
+    <div className="mt-auto shrink-0 space-y-1 border-t border-cream/10 pt-4">
       {/* Site traffic lives here, in the sidebar footer, so nothing pushes the live dashboard cards around. */}
       <div className="pb-1">
         <VisitCounter initial={visits} initialSources={sources} />
@@ -170,7 +170,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
         </div>
       ) : null}
 
-      <aside className="hidden bg-charcoal text-cream lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:p-5 print:hidden">
+      <aside className="hidden bg-charcoal text-cream lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:p-5 print:hidden lg:[&::-webkit-scrollbar]:w-1 lg:[&::-webkit-scrollbar-thumb]:rounded-full lg:[&::-webkit-scrollbar-thumb]:bg-cream/20 hover:lg:[&::-webkit-scrollbar-thumb]:bg-cream/30">
         <Link href="/admin" className="flex items-center gap-3 px-2">
           <Image src={IMG.logo.src} alt="" width={46} height={44} className="h-11 w-auto" />
           <span className="leading-tight">
@@ -178,7 +178,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
             <span className="text-[10px] tracking-[0.3em] text-cream/50 uppercase">Admin</span>
           </span>
         </Link>
-        <div className="mt-8 flex-1 overflow-y-auto">{nav}</div>
+        <div className="mt-6 flex-none">{nav}</div>
         {footer}
       </aside>
     </>
