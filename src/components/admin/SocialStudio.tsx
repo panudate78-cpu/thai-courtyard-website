@@ -25,12 +25,13 @@ export type SocialOffer = {
   status: string;
 };
 
-type TemplateId = "dish" | "collection" | "weekend" | "review" | "hours" | "offer";
+type TemplateId = "dish" | "collection" | "weekend" | "review" | "hours" | "offer" | "express";
 
 type Cta = "order" | "book" | "both" | "review";
 
 const TEMPLATES: { id: TemplateId; label: string; desc: string; needsDish: boolean }[] = [
   { id: "dish", label: "Dish spotlight", desc: "Showcase one dish — great for Pad Thai, Massaman, etc.", needsDish: true },
+  { id: "express", label: "Express Lunch", desc: "Tue–Sat 12–15 • £9.95–£11.50 • curry + crackers + drink", needsDish: false },
   { id: "collection", label: "Order for collection", desc: "Tonight’s collection push — ready in ~20 mins", needsDish: false },
   { id: "weekend", label: "Weekend in Molesey", desc: "Weekend family & friends — East Molesey / Hampton Court", needsDish: false },
   { id: "review", label: "Word of mouth", desc: "Ask for Google review / WhatsApp share", needsDish: false },
@@ -143,6 +144,11 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
       `${emoji ? "✨ " : ""}${offer?.title ?? "This week’s little extra"}`,
       `${emoji ? "💫 " : ""}${offer?.title ?? "Not to be missed on Walton Road"}`,
     ],
+    express: [
+      `${emoji ? "☀️ " : ""}Lunchtime, sorted —`,
+      `${emoji ? "🍜 " : ""}A proper lunch, not just a sandwich —`,
+      `${emoji ? "⏰ " : ""}12–3, Tue–Sat — your Thai lunch hour`,
+    ],
   } as const;
 
   if (template === "dish" && dish) {
@@ -198,6 +204,18 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
       `${intro.offer[v]}\n\n${title}${desc ? ` — ${desc}` : ""}${custom}\n\n${offer ? offerCta : ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · ${SITE.hoursSummary}`,
       `${title} — on now at Thai Courtyard ${emoji ? "✨" : ""}\n\n${desc}${custom}\n\n${offer ? offerCta : ctaLine}\n${emoji ? "⏳ " : ""}While it lasts — collection & dine-in.`,
       `${intro.offer[v]}: ${title}\n${desc}${custom}\n\n${offer ? offerCta : ctaLine}\n${emoji ? "💛 " : ""}Family-run in Molesey — thank you for supporting local.`,
+    ];
+    return bodies[v] + hashtags;
+  }
+
+  if (template === "express") {
+    const expressLine = `${emoji ? "☀️ " : ""}Express Lunch — Tue–Sat 12:00–15:00 · Dine-in & collection`;
+    const menuLine = `${emoji ? "🍛 " : ""}Curry, stir-fry, noodles or rice — with prawn crackers (2 pcs) + soft drink.`;
+    const priceLine = `Veg/Tofu £9.95 · Chicken/Pork £10.50 · Beef/King Prawns £11.50`;
+    const bodies = [
+      `${intro.express[v]}\n\n${expressLine}\n${menuLine}\n${priceLine}\n\nFresh Thai, cooked to order in your lunch hour on Walton Road — light enough for a break, generous enough to keep you going. See menu in store for full details.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · Tue–Sat 12–21 (lunch 12–15)`,
+      `${intro.express[v]} Express Lunch at Thai Courtyard — 12–3, Tue–Sat.\n\n${menuLine}\n${priceLine} — dine in at 105 Walton Road or order for collection. All freshly cooked, not pre-made. Perfect for your East Molesey lunch break.${custom}\n\n${ctaLine}\n${emoji ? "🕛 " : ""}Tue–Sat 12:00–15:00 · ${SITE.phoneDisplay}`,
+      `Your Thai lunch hour — done right ${emoji ? "✨" : ""}\n\n${expressLine}\n${menuLine}\n${priceLine}\n\nSkip the sandwich. Walk in, fire the wok, back at your desk with something fragrant. BYOB for dine-in lunch, pay on collection for takeaway.${custom}\n\n${ctaLine}`,
     ];
     return bodies[v] + hashtags;
   }
