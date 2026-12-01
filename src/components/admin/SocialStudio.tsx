@@ -503,43 +503,43 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                 <label className="adm-label">Post type</label>
                 <div className="mt-1.5 grid gap-2">
                   {TEMPLATES.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTemplate(t.id)}
-                      className={`rounded-xl border px-3 py-2.5 text-left transition ${template === t.id ? "border-gold bg-gold/10" : "border-black/10 bg-white hover:border-black/15"}`}
-                    >
-                      <p className={`text-sm font-semibold ${template === t.id ? "text-gold-deep" : "text-charcoal"}`}>{t.label}</p>
-                      <p className="text-xs leading-4 text-black/55">{t.desc}</p>
-                    </button>
+                    <div key={t.id}>
+                      <button
+                        type="button"
+                        onClick={() => setTemplate(t.id)}
+                        className={`w-full rounded-xl border px-3 py-2.5 text-left transition ${template === t.id ? "border-gold bg-gold/10" : "border-black/10 bg-white hover:border-black/15"}`}
+                      >
+                        <p className={`text-sm font-semibold ${template === t.id ? "text-gold-deep" : "text-charcoal"}`}>{t.label}</p>
+                        <p className="text-xs leading-4 text-black/55">{t.desc}</p>
+                      </button>
+                      {t.id === "dish" && template === "dish" ? (
+                        <div className="mt-2 rounded-xl border border-gold/20 bg-white p-3 shadow-sm">
+                          <label className="adm-label">Dish to spotlight</label>
+                          <select className="adm-input mt-1" value={dishId ?? ""} onChange={(e) => setDishId(Number(e.target.value))}>
+                            {dishesByCategory.map(([cat, list]) => (
+                              <optgroup key={cat} label={cat}>
+                                {list.map((d) => (
+                                  <option key={d.id} value={d.id}>
+                                    {d.name} — {formatPrice(d.pricePence)} {d.description ? `· ${d.description.slice(0, 40)}` : ""}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                          {dish ? (
+                            <p className="mt-1.5 text-xs leading-5 text-black/55">
+                              {dish.categoryName} · {formatPrice(dish.pricePence)}
+                              {dish.description ? ` — ${dish.description}` : ""}
+                            </p>
+                          ) : (
+                            <p className="mt-1.5 text-xs text-amber-700">No dishes found. Add dishes in Menu & prices.</p>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
                   ))}
                 </div>
               </div>
-
-              {template === "dish" ? (
-                <div>
-                  <label className="adm-label">Dish to spotlight</label>
-                  <select className="adm-input mt-1" value={dishId ?? ""} onChange={(e) => setDishId(Number(e.target.value))}>
-                    {dishesByCategory.map(([cat, list]) => (
-                      <optgroup key={cat} label={cat}>
-                        {list.map((d) => (
-                          <option key={d.id} value={d.id}>
-                            {d.name} — {formatPrice(d.pricePence)} {d.description ? `· ${d.description.slice(0, 40)}` : ""}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  {dish ? (
-                    <p className="mt-1.5 text-xs leading-5 text-black/55">
-                      {dish.categoryName} · {formatPrice(dish.pricePence)}
-                      {dish.description ? ` — ${dish.description}` : ""}
-                    </p>
-                  ) : (
-                    <p className="mt-1.5 text-xs text-amber-700">No dishes found. Add dishes in Menu & prices.</p>
-                  )}
-                </div>
-              ) : null}
 
               {template === "offer" ? (
                 <div>
