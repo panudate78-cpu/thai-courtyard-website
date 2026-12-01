@@ -93,6 +93,45 @@ export function normalizeReferrer(raw: unknown): string | null {
   }
 }
 
+function sanitizeUtm(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const t = raw.trim();
+  if (!t) return null;
+  // keep lower-cased, max 80, no newlines
+  return t.replace(/\s+/g, " ").slice(0, 80).toLowerCase();
+}
+
+function sanitizeLandingPage(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const t = raw.trim().slice(0, 300);
+  if (!t || !t.startsWith("/")) return null;
+  return t;
+}
+
+export type VisitSource = "google_organic" | "google_ads" | "facebook" | "instagram" | "direct" | "other";
+
+export function classifyVisitSource(row: { referrer: string | null; utm_source: string | null; utm_medium: string | null; gclid: string | null; fbclid: string | null }): VisitSource {
+  const utmSource = row.utm_source?.toLowerCase() || "";
+  const utmMedium = row.utm_medium?.toLowerCase() || "";
+  const ref = row.referrer?.toLowerCase() || "";
+  const hasGclid = !!row.gclid;
+  const hasFbclid = !!row.fbclid;
+  // Ads first - explicit UTM or click IDs
+  if (hasGclid || utmSource === "google" && utmMedium === "cpc" || utmSource === "google" && utmMedium.includes("ad")) return "google_ads";
+  if (utmSource === "facebook" || utmSource === "instagram" || utmSource === "meta" || hasFbclid) {
+    // Distinguish fb vs ig by utm_source, but group as social for now; we split below via utm_source check
+    if (utmSource === "instagram") return "instagram";
+    return "facebook";
+  }
+  if (utmSource === "google" && utmMedium === "organic") return "google_organic";
+  // Referrer-based
+  if (ref.includes("google.")) return "google_organic";
+  if (ref.includes("facebook.com") || ref.includes("fb.com")) return "facebook";
+  if (ref.includes("instagram.com")) return "instagram";
+  if (!ref && !utmSource) return "direct";
+  return "other";
+}
+
 let cachedSalt: string | null = null;
 
 function visitSalt() {
@@ -116,10 +155,18 @@ function visitorKey(ip: string | null | undefined, userAgent: string | null | un
     .slice(0, 32);
 }
 
-/** Records one public page view. Never throws; returns false when skipped. */
+/** Records one public page view. Never throws; returns false when skipped. Banner-free: no cookies, no IP stored. */
 export async function recordVisit(input: {
   path: unknown;
   referrer?: unknown;
+  utmSource?: unknown;
+  utmMedium?: unknown;
+  utmCampaign?: unknown;
+  utmContent?: unknown;
+  utmTerm?: unknown;
+  gclid?: unknown;
+  fbclid?: unknown;
+  landingPage?: unknown;
   ip?: string | null;
   userAgent?: string | null;
 }): Promise<boolean> {
@@ -129,13 +176,21 @@ export async function recordVisit(input: {
   // Store a clean path: no query string or hash (the client only sends the
   // pathname, this is belt and braces for anything else posting here).
   const storedPath = path.trim().split(/[?#]/, 1)[0].slice(0, 200);
+  const utmSource = sanitizeUtm(input.utmSource);
+  const utmMedium = sanitizeUtm(input.utmMedium);
+  const utmCampaign = sanitizeUtm(input.utmCampaign);
+  const utmContent = sanitizeUtm(input.utmContent);
+  const utmTerm = sanitizeUtm(input.utmTerm);
+  const gclid = sanitizeUtm(input.gclid);
+  const fbclid = sanitizeUtm(input.fbclid);
+  const landingPage = sanitizeLandingPage(input.landingPage) || storedPath;
   try {
     const ready = await ensureVisitsTable();
     if (!ready) return false;
     const day = londonNow().date;
     await pool.query(
-      `insert into site_visits (path, visitor_key, referrer) values ($1, $2, $3)`,
-      [storedPath, visitorKey(input.ip, input.userAgent, day), normalizeReferrer(input.referrer)],
+      `insert into site_visits (path, visitor_key, referrer, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, fbclid, landing_page) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [storedPath, visitorKey(input.ip, input.userAgent, day), normalizeReferrer(input.referrer), utmSource, utmMedium, utmCampaign, utmContent, utmTerm, gclid, fbclid, landingPage],
     );
     return true;
   } catch (error) {
@@ -196,6 +251,49 @@ export async function getVisitStats(): Promise<VisitStats> {
     days,
     updatedAt: new Date().toISOString(),
   };
+}
+
+export type SourceRow = { source: VisitSource; label: string; count: number };
+export type VisitSourceStats = {
+  total: number;
+  breakdown: SourceRow[];
+  rangeLabel: string;
+};
+
+const SOURCE_LABELS: Record<VisitSource, string> = {
+  google_organic: "Google Search",
+  google_ads: "Google Ads",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  direct: "Direct (typed / bookmark)",
+  other: "Other",
+};
+
+export async function getVisitSourceStats(daysBack = 30): Promise<VisitSourceStats> {
+  await ensureVisitsTable();
+  const since = addDays(londonNow().date, -(daysBack - 1));
+  const rows = await pool.query<{ referrer: string | null; utm_source: string | null; utm_medium: string | null; gclid: string | null; fbclid: string | null }>(
+    `select referrer, utm_source, utm_medium, gclid, fbclid from site_visits where (created_at at time zone 'Europe/London')::date >= $1::date`,
+    [since]
+  );
+  const counts = new Map<VisitSource, number>();
+  for (const r of rows.rows) {
+    const src = classifyVisitSource({ referrer: r.referrer, utm_source: r.utm_source, utm_medium: r.utm_medium, gclid: r.gclid, fbclid: r.fbclid });
+    counts.set(src, (counts.get(src) || 0) + 1);
+  }
+  const total = rows.rows.length;
+  const breakdown: SourceRow[] = (Object.keys(SOURCE_LABELS) as VisitSource[]).map((s) => ({
+    source: s,
+    label: SOURCE_LABELS[s],
+    count: counts.get(s) || 0,
+  })).filter((r) => r.count > 0 || r.source === "direct"); // always show direct even if 0
+  // Sort by count desc, but keep direct at end if zero
+  breakdown.sort((a, b) => b.count - a.count);
+  return { total, breakdown, rangeLabel: `Last ${daysBack} days` };
+}
+
+export async function getVisitSourceStatsSafe(daysBack = 30): Promise<VisitSourceStats | null> {
+  try { return await getVisitSourceStats(daysBack); } catch (e) { console.error("[visits] source stats unavailable", e); return null; }
 }
 
 /** Never throws — used by the admin layout so a counter outage cannot block the panel. */

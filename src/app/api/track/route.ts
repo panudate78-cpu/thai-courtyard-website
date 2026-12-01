@@ -24,9 +24,9 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent");
   if (request.headers.get("sec-gpc") === "1") return noContent();
 
-  let payload: { path?: unknown; referrer?: unknown } | null = null;
+  let payload: { path?: unknown; referrer?: unknown; utmSource?: unknown; utmMedium?: unknown; utmCampaign?: unknown; utmContent?: unknown; utmTerm?: unknown; gclid?: unknown; fbclid?: unknown; landingPage?: unknown } | null = null;
   try {
-    payload = (await request.json()) as { path?: unknown; referrer?: unknown };
+    payload = (await request.json()) as { path?: unknown; referrer?: unknown; utmSource?: unknown; utmMedium?: unknown; utmCampaign?: unknown; utmContent?: unknown; utmTerm?: unknown; gclid?: unknown; fbclid?: unknown; landingPage?: unknown };
   } catch {
     return noContent();
   }
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   if (!payload || !isTrackablePath(payload.path)) return noContent();
 
   try {
-    await recordVisit({ path: payload.path, referrer: payload.referrer, ip, userAgent });
+    await recordVisit({ path: payload.path, referrer: payload.referrer, utmSource: payload.utmSource, utmMedium: payload.utmMedium, utmCampaign: payload.utmCampaign, utmContent: payload.utmContent, utmTerm: payload.utmTerm, gclid: payload.gclid, fbclid: payload.fbclid, landingPage: payload.landingPage, ip, userAgent });
   } catch (error) {
     // recordVisit already swallows its own errors; this is the last line of defence.
     console.error("[track] unexpected failure", error);

@@ -21,18 +21,36 @@ export function VisitTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
-    if (lastSent.current === pathname) return;
+    const landingPage = typeof window !== "undefined" ? window.location.pathname + window.location.search : pathname;
+    if (lastSent.current === landingPage) return;
     if (honoursDoNotTrack()) return;
-    lastSent.current = pathname;
+    lastSent.current = landingPage;
 
     const referrer =
-      document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer : "";
+      typeof document !== "undefined" && document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer : "";
+
+    let utmSource = "", utmMedium = "", utmCampaign = "", utmContent = "", utmTerm = "", gclid = "", fbclid = "";
+    try {
+      const params = new URLSearchParams(window.location.search);
+      utmSource = params.get("utm_source") || "";
+      utmMedium = params.get("utm_medium") || "";
+      utmCampaign = params.get("utm_campaign") || "";
+      utmContent = params.get("utm_content") || "";
+      utmTerm = params.get("utm_term") || "";
+      gclid = params.get("gclid") || "";
+      fbclid = params.get("fbclid") || "";
+      // fbclid can also be in hash for some FB in-app browsers
+      if (!fbclid && window.location.hash.includes("fbclid=")) {
+        const h = new URLSearchParams(window.location.hash.replace(/^#/, "?"));
+        fbclid = h.get("fbclid") || "";
+      }
+    } catch {}
 
     try {
       void fetch("/api/track", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ path: pathname, referrer }),
+        body: JSON.stringify({ path: pathname, referrer, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, gclid, fbclid, landingPage }),
         cache: "no-store",
         keepalive: true,
         credentials: "omit",
