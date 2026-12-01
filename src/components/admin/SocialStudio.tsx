@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, Copy, ExternalLink, Loader2, MessageCircle, Share2, Sparkles, Upload, Wand2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Camera, Check, Copy, ExternalLink, Loader2, MessageCircle, Share2, Sparkles, Upload, Wand2, AlertTriangle } from "lucide-react";
 import { SITE } from "@/lib/site";
 
 // House fallback so link posts never render as the blank white card in the screenshot.
@@ -264,6 +264,9 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
   const [publishImage, setPublishImage] = useState<string | null>(null);
   const [publishing, setPublishing] = useState<number | null>(null);
   const [publishMsg, setPublishMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const [fbConfig, setFbConfig] = useState<{ configured: boolean; tokenSet: boolean; pageIdSet: boolean; pageIdPreview: string | null } | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const publishMsgRef = useRef<HTMLDivElement>(null);
 
   const dish = useMemo(() => dishes.find((d) => d.id === dishId) ?? null, [dishes, dishId]);
   const offer = useMemo(() => offers.find((o) => o.id === offerId) ?? null, [offers, offerId]);
@@ -274,6 +277,26 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
     if (template === "offer" && !offer && offers[0]) setOfferId(offers[0].id);
   }, [template, dish, dishes, offer, offers]);
 
+  // Config check — warn up front if Facebook isn't wired up
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const r = await fetch("/api/admin/social/publish", { credentials: "same-origin" });
+        const j = await r.json().catch(() => null) as any;
+        if (!cancelled && j && typeof j.configured === "boolean") setFbConfig(j);
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Scroll banner into view whenever a publish result appears
+  useEffect(() => {
+    if (publishMsg && publishMsgRef.current) {
+      publishMsgRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [publishMsg]);
+
   const input: GenInput = useMemo(
     () => ({ template, dish: template === "dish" ? dish : null, offer: template === "offer" ? offer : null, customLine, cta, withEmoji, withHashtags }),
     [template, dish, offer, customLine, cta, withEmoji, withHashtags]
@@ -282,45 +305,126 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
   const insta = useMemo(() => [1, 2, 3].map((n) => buildCopy(input, "instagram", n as 1 | 2 | 3)), [input]);
   const facebook = useMemo(() => [1, 2, 3].map((n) => buildCopy(input, "facebook", n as 1 | 2 | 3)), [input]);
 
+  async function compressToDataUrl(file: File): Promise<string> {
+    // Fast path for tiny files: just read
+    if (file.size < 600 * 1024) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(typeof r.result === "string" ? r.result : "");
+        r.onerror = () => reject(new Error("Could not read file"));
+        r.readAsDataURL(file);
+      });
+    }
+    // Larger files: resize to ~1280px max, JPEG 0.82 — keeps Vercel body under 4.5MB and speeds upload
+    const dataUrl: string = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(typeof r.result === "string" ? r.result : "");
+      r.onerror = () => reject(new Error("Could not read file"));
+      r.readAsDataURL(file);
+    });
+    if (typeof document === "undefined") return dataUrl;
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error("Image load failed"));
+        i.src = dataUrl;
+      });
+      const max = 1280;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w <= max && h <= max && file.size < 1_200_000) return dataUrl;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round((h * max) / w); w = max; }
+        else { w = Math.round((w * max) / h); h = max; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return dataUrl;
+      ctx.drawImage(img, 0, 0, w, h);
+      const out = canvas.toDataURL("image/jpeg", 0.82);
+      // If compression made it larger (tiny PNG etc.), keep original
+      return out.length < dataUrl.length ? out : dataUrl;
+    } catch {
+      return dataUrl;
+    }
+  }
+
+  async function handleFile(file: File) {
+    if (file.size > 8 * 1024 * 1024) {
+      setPublishMsg({ type: "error", text: "Image too large — use under 8 MB (your file is " + (file.size / 1024 / 1024).toFixed(1) + " MB)." });
+      return;
+    }
+    if (!["image/png", "image/jpeg", "image/webp", "image/jpg"].includes(file.type)) {
+      setPublishMsg({ type: "error", text: "Use PNG, JPEG or WebP." });
+      return;
+    }
+    try {
+      const dataUrl = await compressToDataUrl(file);
+      if (dataUrl.length > 5_500_000) {
+        setPublishMsg({ type: "error", text: "Compressed image is still too large (" + Math.round(dataUrl.length / 1024) + " KB). Try a smaller photo or crop it." });
+        return;
+      }
+      setPublishImage(dataUrl);
+      setPublishMsg(null);
+    } catch (e) {
+      setPublishMsg({ type: "error", text: e instanceof Error ? e.message : "Could not read image." });
+    }
+  }
+
   function onPublishImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setPublishMsg({ type: "error", text: "Image too large — use under 4 MB (PNG/JPEG/WebP)." });
-      e.target.value = "";
-      return;
-    }
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setPublishMsg({ type: "error", text: "Use PNG, JPEG or WebP." });
-      e.target.value = "";
-      return;
-    }
-    const r = new FileReader();
-    r.onload = () => {
-      setPublishImage(typeof r.result === "string" ? r.result : null);
-      setPublishMsg(null);
-    };
-    r.readAsDataURL(file);
+    // reset input so same file can be re-chosen
+    e.target.value = "";
+    void handleFile(file);
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) void handleFile(file);
   }
 
   async function publish(caption: string, idx: number) {
     setPublishing(idx);
     setPublishMsg(null);
     try {
+      if (!caption.trim()) throw new Error("Caption is empty.");
+      if (publishImage && publishImage.length > 5_500_000) throw new Error("Image is still too large — pick a smaller photo.");
       const res = await fetch("/api/admin/social/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ caption, imageData: publishImage }),
       });
-      const data = await res.json().catch(() => ({})) as { ok?: boolean; id?: string; error?: string; note?: string; usedDefaultImage?: boolean };
-      if (!res.ok || !data.ok) throw new Error(data.error || "Could not publish.");
-      if ((data as any).usedDefaultImage) {
-        setPublishMsg({ type: "ok", text: `Posted to Facebook ✓ #${data.id} with our Thai spread photo (no upload needed) — picture shows instead of that blank white card. Next time upload a dish photo for a custom image. Auto-shared to Instagram if linked.` });
+      const text = await res.text();
+      let data: { ok?: boolean; id?: string; error?: string; note?: string; usedDefaultImage?: boolean; via?: string } = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        // Non-JSON (e.g. gateway HTML) — surface raw
+        throw new Error(text.slice(0, 500) || `Server returned ${res.status} ${res.statusText}`);
+      }
+      if (!res.ok || !data.ok) {
+        const msg = data.error || `Could not publish (HTTP ${res.status}).`;
+        // Surface 401 as session expired with actionable text
+        if (res.status === 401) throw new Error(msg + " — please sign in again on /admin/login and retry.");
+        throw new Error(msg);
+      }
+      if (data.usedDefaultImage) {
+        setPublishMsg({ type: "ok", text: `Posted to Facebook ✓ #${data.id} with our Thai spread photo (no upload needed) — picture shows instead of that blank white card. Upload a dish photo next time for a custom image. Auto-shared to Instagram if linked.` });
       } else {
         setPublishMsg({ type: "ok", text: data.note ? `Posted to Facebook #${data.id}. ${data.note}` : `Posted to Facebook ✓ #${data.id} — if Auto-share to Instagram is on, it will appear on Instagram too.` });
       }
     } catch (e) {
-      setPublishMsg({ type: "error", text: e instanceof Error ? e.message : "Publish failed." });
+      const msg = e instanceof Error ? e.message : "Publish failed.";
+      // Network failure (fetch throws TypeError)
+      const friendly = /Failed to fetch|NetworkError|Load failed/i.test(msg) ? "Network error — check your connection and try again. " + msg : msg;
+      setPublishMsg({ type: "error", text: friendly });
+      console.error("[SocialStudio] publish failed", e);
     } finally {
       setPublishing(null);
     }
@@ -338,6 +442,31 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
 
   return (
     <div className="space-y-6">
+      {/* Global publish result — sticky so "nothing happens" can never happen; scrolls into view on every publish */}
+      {publishMsg ? (
+        <div
+          ref={publishMsgRef}
+          className={`sticky top-2 z-20 flex items-start gap-3 rounded-2xl px-4 py-3 text-sm leading-6 shadow-lg ring-1 backdrop-blur ${publishMsg.type === "ok" ? "bg-emerald-600 text-white ring-emerald-700" : "bg-red-600 text-white ring-red-700"}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="mt-0.5">{publishMsg.type === "ok" ? <Check className="h-5 w-5 shrink-0" /> : <AlertTriangle className="h-5 w-5 shrink-0" />}</span>
+          <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{publishMsg.text}</span>
+          <button type="button" onClick={() => setPublishMsg(null)} className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold hover:bg-white/30">Dismiss</button>
+        </div>
+      ) : null}
+
+      {fbConfig && !fbConfig.configured ? (
+        <div className="flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900 ring-1 ring-amber-200">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+          <div className="min-w-0">
+            <p className="font-semibold">Facebook publishing is not configured yet</p>
+            <p className="mt-1 text-amber-800">Add <code className="rounded bg-white px-1 py-0.5 font-mono text-xs ring-1 ring-black/10">FACEBOOK_PAGE_ID</code> and <code className="rounded bg-white px-1 py-0.5 font-mono text-xs ring-1 ring-black/10">FACEBOOK_PAGE_TOKEN</code> in Vercel → Settings → Environment Variables (Production + Preview), then redeploy. Token must be a <em>Page</em> token (Graph API Explorer → User or Page = your Page, with <code>pages_manage_posts</code>). Current: Page {fbConfig.pageIdSet ? `“${fbConfig.pageIdPreview}” ✓` : "missing ✗"} · Token {fbConfig.tokenSet ? "set ✓" : "missing ✗"}.</p>
+            <p className="mt-1 text-xs text-amber-700">Until this is set, Publish will show “Facebook Page token is not configured.” — generate captions and Copy still works.</p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Controls */}
         <div className="space-y-4">
@@ -467,8 +596,13 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
               <div className="adm-card overflow-hidden border-dashed bg-white">
                 <div className="p-4">
                   <p className="flex items-center gap-2 text-sm font-semibold"><Upload className="h-4 w-4 text-gold-deep" /> Post image <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900">Auto-default fixes blank card</span></p>
-                  <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews. <strong className="font-semibold text-charcoal">If you don't upload, we automatically use our Thai spread photo</strong> so your Facebook post never shows that blank white box you saw. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook. Max 4 MB.</p>
-                  <label className="mt-3 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-black/10 bg-cream px-4 py-6 text-center transition hover:border-gold/40 hover:bg-gold/5">
+                  <p className="mt-1 text-xs leading-5 text-black/55">Upload a dish or dining-room photo — it appears in the previews. <strong className="font-semibold text-charcoal">If you don't upload, we automatically use our Thai spread photo</strong> so your Facebook post never shows that blank white box you saw. Publishes as a Facebook photo every time (auto-shares to Instagram when linked). 1080×1080 square ideal for IG, 4:3 for Facebook. Max 4 MB (we compress larger files for you).</p>
+                  <label
+                    onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={onDrop}
+                    className={`mt-3 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed bg-cream px-4 py-6 text-center transition ${dragOver ? "border-gold bg-gold/10" : "border-black/10 hover:border-gold/40 hover:bg-gold/5"}`}
+                  >
                     <Camera className="h-6 w-6 text-black/30" />
                     <span className="text-sm font-medium text-charcoal">Click to upload or drag & drop</span>
                     <span className="text-xs text-black/45">PNG, JPEG or WebP — or leave empty for Thai spread</span>
@@ -489,8 +623,9 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                       </div>
                     </div>
                   )}
+                  {/* Inline result also shown here for when user is scrolled to controls — global sticky banner is the primary. Duplicated intentionally. */}
                   {publishMsg ? (
-                    <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${publishMsg.type === "ok" ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-red-50 text-red-800 ring-1 ring-red-200"}`}>{publishMsg.text}</p>
+                    <p className={`mt-3 rounded-xl px-3 py-2.5 text-xs leading-5 ${publishMsg.type === "ok" ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200" : "bg-red-50 text-red-800 ring-1 ring-red-200"}`}>{publishMsg.text}</p>
                   ) : null}
                 </div>
               </div>
@@ -541,7 +676,7 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                     <div className="flex items-center gap-2">
                       <button type="button" onClick={() => publish(text, 100 + i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-[#1877F2] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#166fe5] disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with our Thai spread photo — never blank"}>
                         {publishing === 100 + i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        {publishImage ? "Publish + IG" : "Publish with Thai spread + IG"}
+                        {publishing === 100 + i ? "Publishing…" : publishImage ? "Publish + IG" : "Publish with Thai spread + IG"}
                       </button>
                       <CopyButton text={text} />
                     </div>
@@ -551,6 +686,9 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                   <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-cream p-3 text-sm leading-6 text-charcoal ring-1 ring-black/5">
                     {text}
                   </pre>
+                  {publishMsg && publishing === null ? (
+                    <p className={`mt-2 rounded-lg px-3 py-2 text-xs ${publishMsg.type === "ok" ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" : "bg-red-50 text-red-700 ring-1 ring-red-200"}`}>{publishMsg.text}</p>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -572,7 +710,7 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
                     <div className="flex items-center gap-2">
                       <button type="button" onClick={() => publish(text, i)} disabled={publishing !== null} className="inline-flex items-center gap-1.5 rounded-full bg-pink-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-pink-700 disabled:opacity-50" title={publishImage ? "Publishes your uploaded photo" : "Publishes with Thai spread default — always a picture"}>
                         {publishing === i ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                        Publish + IG
+                        {publishing === i ? "Publishing…" : "Publish + IG"}
                       </button>
                       <CopyButton text={text} />
                     </div>

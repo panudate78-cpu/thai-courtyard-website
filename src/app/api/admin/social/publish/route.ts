@@ -2,8 +2,25 @@ import { adminGuard } from "@/lib/auth";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
-// Accepts caption (+ optional image as data URL) and publishes to Facebook Page.
+// GET — config check so the Studio can warn when FACEBOOK_PAGE_TOKEN is missing.
+// Never exposes the token itself.
+export async function GET() {
+  const denied = await adminGuard();
+  if (denied) return denied;
+  const pageId = (process.env.FACEBOOK_PAGE_ID || process.env.NEXT_PUBLIC_FACEBOOK_PAGE_ID || "").trim();
+  const token = (process.env.FACEBOOK_PAGE_TOKEN || "").trim();
+  return Response.json({
+    ok: true,
+    configured: Boolean(pageId && token),
+    pageIdSet: Boolean(pageId),
+    tokenSet: Boolean(token),
+    pageIdPreview: pageId ? (pageId.length > 40 ? pageId.slice(0, 40) + "…" : pageId) : null,
+  });
+}
+
+// POST — Accepts caption (+ optional image as data URL) and publishes to Facebook Page.
 // If your Page has "Auto-share to Instagram" toggled on in Meta Business Suite,
 // image posts will also appear on Instagram automatically.
 // - With a user-uploaded image -> posts as /photos (photo post, best for reach + IG)
@@ -18,7 +35,7 @@ export async function POST(req: Request) {
 
   if (!caption) return Response.json({ error: "Caption is required." }, { status: 400 });
   if (caption.length > 5000) return Response.json({ error: "Caption is too long (5000 char limit)." }, { status: 400 });
-  if (imageData && imageData.length > 5_000_000) return Response.json({ error: "Image is too large. Use an image under ~4 MB." }, { status: 400 });
+  if (imageData && imageData.length > 5_500_000) return Response.json({ error: "Image is too large. Use an image under ~4 MB (try a smaller photo — we compress to JPEG automatically)." }, { status: 400 });
 
   const pageId = (process.env.FACEBOOK_PAGE_ID || process.env.NEXT_PUBLIC_FACEBOOK_PAGE_ID || "ThaiCourtyardMolesey").trim();
   const token = (process.env.FACEBOOK_PAGE_TOKEN || "").trim();
@@ -29,18 +46,19 @@ export async function POST(req: Request) {
     );
   }
   // Strip surrounding quotes if pasted with them
-  const cleanToken = token.replace(/^['\"]|['\"]$/g, "");
+  const cleanToken = token.replace(/^['"]|['"]$/g, "");
 
   const api = "https://graph.facebook.com/v21.0";
   const siteUrl = (SITE.url || "https://www.thaicourtyardmolesey.co.uk").replace(/\/$/, "");
 
   // Helper: try to load a small default photo so a post never renders as the blank white link card.
-  // Uses a resized hero spread (1200x630) – ideal for Facebook link/photo aspect – via sharp when available.
+  // Prefers the 109KB og-facebook.jpg (1200×630, ideal for Facebook) then hero-spread.
   async function getDefaultImage(): Promise<{ buffer: Buffer; mime: string } | null> {
     try {
       const fs = await import("fs/promises");
       const path = await import("path");
       const candidates = [
+        "public/images/og-facebook.jpg",
         "public/images/hero-spread.jpg",
         "public/images/thai-spread.jpg",
         "public/images/pad-thai.jpg",
@@ -78,7 +96,7 @@ export async function POST(req: Request) {
     // Also: if no user image, use the house default so every Facebook post has a picture (fixes blank white card).
     let buffer: Buffer | null = null;
     let mime: string | null = null;
-    let useCaption = caption;
+    const useCaption = caption;
 
     if (imageData) {
       const match = imageData.match(/^data:(image\/(png|jpeg|jpg|webp));base64,(.+)$/);
@@ -86,6 +104,10 @@ export async function POST(req: Request) {
       mime = match[1].replace("jpg", "jpeg");
       const b64 = match[3];
       buffer = Buffer.from(b64, "base64");
+      // Double-check decoded size (Vercel limit ~4.5MB body, Facebook ~10MB)
+      if (buffer.length > 8 * 1024 * 1024) {
+        return Response.json({ error: "Decoded image is too large (>8 MB). Use a smaller photo." }, { status: 400 });
+      }
     } else {
       const def = await getDefaultImage();
       if (def) {
@@ -106,11 +128,14 @@ export async function POST(req: Request) {
         method: "POST",
         body: form,
       });
-      const data = await res.json().catch(() => ({})) as { id?: string; post_id?: string; error?: { message?: string; error_user_title?: string; error_user_msg?: string } };
+      const text = await res.text();
+      let data: { id?: string; post_id?: string; error?: { message?: string; error_user_title?: string; error_user_msg?: string; code?: number; type?: string } } = {};
+      try { data = JSON.parse(text); } catch { data = {} as any; }
       if (!res.ok || (!data.id && !data.post_id)) {
-        const msg = data.error?.error_user_msg || data.error?.message || `Facebook error ${res.status}`;
-        const hint = /access token|permission|manage_pages|publish/i.test(msg) ? " — Tip: In Graph API Explorer you must select User or Page = your *Page* (ThaiCourtyardMolesey) not your personal profile, to get a Page token (starts EAA... but longer)." : "";
-        return Response.json({ error: msg + hint }, { status: 400 });
+        const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 400) || `Facebook error ${res.status}`;
+        const hint = /access token|permission|manage_pages|publish|invalid.*token|expired/i.test(raw) ? " — Tip: In Graph API Explorer you must select User or Page = your *Page* (ThaiCourtyardMolesey) not your personal profile, to get a Page token (starts EAA... but longer). Ensure it has pages_manage_posts + pages_read_engagement and hasn't expired." : "";
+        console.error("[social/publish] /photos failed", { status: res.status, body: text.slice(0, 800) });
+        return Response.json({ error: raw + hint }, { status: 400 });
       }
       const wasDefault = !imageData;
       return Response.json({ ok: true, id: data.post_id || data.id, via: "photo", usedDefaultImage: wasDefault });
@@ -132,11 +157,14 @@ export async function POST(req: Request) {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params.toString(),
     });
-    const data = await res.json().catch(() => ({})) as { id?: string; error?: { message?: string; error_user_msg?: string } };
+    const text = await res.text();
+    let data: { id?: string; error?: { message?: string; error_user_msg?: string } } = {};
+    try { data = JSON.parse(text); } catch { data = {} as any; }
     if (!res.ok || !data.id) {
-      const msg = data.error?.error_user_msg || data.error?.message || `Facebook error ${res.status}`;
-      const hint = /access token|permission/i.test(msg) ? " — Ensure FACEBOOK_PAGE_TOKEN is a *Page* token (Graph API Explorer → User or Page = ThaiCourtyardMolesey) with pages_manage_posts." : "";
-      return Response.json({ error: msg + hint }, { status: 400 });
+      const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 400) || `Facebook error ${res.status}`;
+      const hint = /access token|permission|invalid.*token|expired/i.test(raw) ? " — Ensure FACEBOOK_PAGE_TOKEN is a *Page* token (Graph API Explorer → User or Page = ThaiCourtyardMolesey) with pages_manage_posts." : "";
+      console.error("[social/publish] /feed failed", { status: res.status, body: text.slice(0, 800) });
+      return Response.json({ error: raw + hint }, { status: 400 });
     }
     // Best-effort: ask Facebook to rescrape the link so the correct OG image shows (fixes stale blank cache).
     try {
