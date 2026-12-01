@@ -119,7 +119,13 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   const dishName = dish?.name ?? "Chef’s Special";
   const dishDescRaw = dish?.description ? dish.description : "slow-cooked with fragrant herbs, toasted spices and our family recipe";
-  const dishDesc = dishDescRaw.length > 120 ? dishDescRaw.slice(0, 117) + "…" : dishDescRaw;
+  const dishDesc = (() => {
+    if (dishDescRaw.length <= 120) return dishDescRaw;
+    const sliced = dishDescRaw.slice(0, 117);
+    const lastSpace = sliced.lastIndexOf(" ");
+    const trimmed = lastSpace > 50 ? sliced.slice(0, lastSpace) : sliced.trimEnd();
+    return trimmed.replace(/[,\s.]+$/, "") + "…";
+  })();
   const dishPrice = dish ? ` · ${formatPrice(dish.pricePence)}` : "";
   const cat = dish?.categoryName ?? "house favourite";
 
@@ -166,8 +172,8 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "dish" && dish) {
     const bodies = [
-      `${intro.dish[v]}\n\n${dishName}\n${dishDesc}. Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
-      `${intro.dish[v]} ${dishName}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
+      `${intro.dish[v]}\n\n${dishName}\n${dishDesc}${dishDesc.endsWith("…") ? "" : "."} Our ${cat.toLowerCase()} — balanced, fragrant and cooked to order in our East Molesey kitchen. A perfect start (or the main event).\n\n${ctaLine}\n${emoji ? "📍 " : ""}Thai Courtyard · ${addressLine()} · ${SITE.hoursSummary}${custom}`,
+      `${intro.dish[v]} ${dishName}.\n\n${dishDesc.charAt(0).toUpperCase() + dishDesc.slice(1)}${dishDesc.endsWith(".") || dishDesc.endsWith("…") ? "" : "."} Finished with fresh herbs, served exactly how our chefs eat it — generous, aromatic and made to be shared.\n\n${ctaLine}\n${emoji ? "📞 " : ""}${SITE.phoneDisplay} · Collection in ~20 mins, pay on collection (cash/card)${custom}`,
       `${dishName} — ${emoji ? "the quiet star of our " + cat.toLowerCase() + " menu " : "the quiet star of our " + cat.toLowerCase() + " menu "}\n\n${dishDesc} and ${dishCookingPhrase(dish)}, never pre-made. Regulars have it on repeat, newcomers get it once and understand why.\n\n${ctaLine}\n${emoji ? "📍 " : ""}105 Walton Road, East Molesey KT8 0DR — about 1 mile from Hampton Court Station${custom}`,
     ];
     return bodies[v] + hashtags;
