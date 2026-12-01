@@ -31,6 +31,28 @@ export async function GET() {
       const j = (await r.json().catch(() => null)) as { id?: string; name?: string; error?: { message?: string; code?: number; subcode?: number } } | null;
       if (r.ok && j?.id) {
         tokenHealthy = true;
+        // Also verify the token has pages_manage_posts (publish_actions is deprecated for Pages)
+        try {
+          const ctrl2 = new AbortController();
+          const t2 = setTimeout(() => ctrl2.abort(), 5000);
+          const rp = await fetch(`${GRAPH}/me/permissions?access_token=${encodeURIComponent(token)}`, {
+            cache: "no-store",
+            signal: ctrl2.signal,
+          });
+          clearTimeout(t2);
+          const jp = (await rp.json().catch(() => null)) as { data?: { permission: string; status: string }[] } | null;
+          const perms = jp?.data || [];
+          const hasManage = perms.some((p) => p.permission === "pages_manage_posts" && p.status === "granted");
+          const hasPublishActions = perms.some((p) => p.permission === "publish_actions");
+          if (perms.length > 0 && !hasManage) {
+            tokenHealthy = false;
+            tokenError = hasPublishActions
+              ? "(#200) The permission(s) publish_actions are not available. It has been deprecated. — You ticked the old publish_actions instead of pages_manage_posts. Regenerate the Page token with pages_manage_posts, pages_read_engagement, pages_show_list."
+              : "Page token is missing pages_manage_posts. In Graph API Explorer add permission pages_manage_posts (for Page ThaiCourtyardMolesey, not personal profile) and regenerate.";
+          }
+        } catch {
+          // ignore permissions check failure — keep Healthy true if /me succeeded
+        }
       } else {
         tokenHealthy = false;
         tokenError = j?.error?.message || `Facebook said HTTP ${r.status}`;
@@ -123,6 +145,20 @@ export async function POST(req: Request) {
   }
 
   function renewalHint(raw: string): string {
+    // publish_actions was removed for Pages — most common gotcha after "expired"
+    if (/publish_actions are not available|has been deprecated/i.test(raw)) {
+      return (
+        raw +
+        "\n\n— You ticked the old permission publish_actions (personal profile sharing, now deprecated). For a Facebook Page you need pages_manage_posts instead.\n\n" +
+        "Fix — regenerate with the RIGHT permissions:\n" +
+        `1) Graph API Explorer: https://developers.facebook.com/tools/explorer/?method=GET&path=me%3Ffields%3Did%2Cname&version=v21.0\n` +
+        `   • App = ${APP_ID} → User or Page = ThaiCourtyardMolesey (your PAGE — NOT personal profile)\n` +
+        `   • Click “Add a Permission” → REMOVE publish_actions → ADD: pages_manage_posts, pages_read_engagement, pages_show_list, public_profile → Generate Access Token\n` +
+        `2) Copy EAA… → Extend to long-lived (60 days) at https://developers.facebook.com/tools/debug/accesstoken/ → Extend, or GET oauth/access_token?grant_type=fb_exchange_token&client_id=${APP_ID}&client_secret=APP_SECRET&fb_exchange_token=SHORT_TOKEN\n` +
+        `3) Vercel → thai-courtyard-website → Settings → Environment Variables → FACEBOOK_PAGE_TOKEN (Production+Preview+Development) → paste → Save → Deployments → Redeploy → Publish again\n` +
+        `Tip: System User tokens (Business Settings → System Users) never show publish_actions — use those for permanent.`
+      );
+    }
     // Expired session is the #1 failure mode — give a full renewal guide, not just a tip.
     if (/Session has expired|Error validating access token|expired/i.test(raw)) {
       return (
