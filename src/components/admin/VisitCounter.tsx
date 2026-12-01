@@ -4,33 +4,45 @@ import { Eye, Pause } from "lucide-react";
 import { useCallback, useState } from "react";
 import { POLL_INTERVALS, SERVICE_WINDOW } from "@/lib/refresh-schedule";
 import { usePolling, useServiceWindow } from "@/lib/use-polling";
-import type { VisitStats } from "@/lib/visits";
+import type { VisitSourceStats, VisitStats } from "@/lib/visits";
 const formatNumber = new Intl.NumberFormat("en-GB");
 
 function compact(value: number) {
   return value >= 10_000 ? new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(value) : formatNumber.format(value);
 }
 
+const SOURCE_DOT: Record<string, string> = {
+  google_organic: "bg-emerald-400",
+  google_ads: "bg-amber-400",
+  facebook: "bg-[#1877F2]",
+  instagram: "bg-pink-500",
+  direct: "bg-cream/60",
+  other: "bg-cream/20",
+};
+
 /**
  * Compact "Site visits" panel for the admin sidebar footer.
  *
  * Shows today's public page views, the last seven days and all-time totals.
+ * Now also shows banner-free source breakdown (Google Search / Google Ads / Facebook / Instagram / Direct) for last 30 days — no cookies.
  * Refreshes from /api/admin/visits once a minute — but only during trading hours
  * (Tue – Sat, 12:00 – 21:00) and while the tab is visible, so counter polls
  * never keep the database awake overnight. Outside those hours the panel shows
  * the figures rendered with the page.
  * Admin page views are never recorded by the tracker.
  */
-export function VisitCounter({ initial }: { initial: VisitStats | null }) {
+export function VisitCounter({ initial, initialSources }: { initial: VisitStats | null; initialSources: VisitSourceStats | null }) {
   const [stats, setStats] = useState<VisitStats | null>(initial);
+  const [sources, setSources] = useState<VisitSourceStats | null>(initialSources);
   const serviceWindow = useServiceWindow();
 
   const refresh = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/visits", { cache: "no-store" });
       if (!response.ok) return;
-      const data = (await response.json()) as { stats?: VisitStats | null };
+      const data = (await response.json()) as { stats?: VisitStats | null; sources?: VisitSourceStats | null };
       if (data.stats) setStats(data.stats);
+      if (data.sources) setSources(data.sources);
     } catch {
       // Keep the last known figures; the next poll will try again.
     }
@@ -128,6 +140,39 @@ export function VisitCounter({ initial }: { initial: VisitStats | null }) {
           <dd className="font-semibold text-cream/90">{compact(stats.total)}</dd>
         </div>
       </dl>
+
+      {/* Banner-free source breakdown — last 30 days, no cookies */}
+      {sources && sources.total > 0 ? (
+        <div className="mt-3 border-t border-cream/10 pt-3">
+          <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/40 uppercase">Where you were found — last 30 days</p>
+          <p className="mt-0.5 text-[10px] leading-5 text-cream/40">Banner-free · referrer + UTM · no cookies</p>
+          <ul className="mt-2 space-y-1">
+            {sources.breakdown.map((row) => {
+              const pct = sources.total ? Math.round((row.count / sources.total) * 100) : 0;
+              return (
+                <li key={row.source} className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${SOURCE_DOT[row.source] || "bg-cream/20"}`} aria-hidden="true" />
+                    <span className="text-cream/80">{row.label}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="font-semibold text-cream">{row.count}</span>
+                    <span className="text-[10px] text-cream/40">{pct}%</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-[10px] leading-4 text-cream/35">
+            Google Search = google.com referrer · Google Ads = gclid or utm_medium=cpc · Facebook/Instagram = UTM or fbclid · Direct = typed/bookmark (no referrer)
+          </p>
+        </div>
+      ) : sources && sources.total === 0 ? (
+        <div className="mt-3 border-t border-cream/10 pt-3">
+          <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/40 uppercase">Where you were found</p>
+          <p className="mt-1 text-[11px] text-cream/45">No visits in last 30 days yet — share a link with UTM to test, e.g. <span className="font-mono text-[10px] text-cream/60">?utm_source=facebook&utm_medium=cpc</span></p>
+        </div>
+      ) : null}
 
       <p className="mt-1.5 text-[10px] leading-relaxed text-cream/40">
         {stats.total === 0

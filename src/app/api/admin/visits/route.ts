@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { adminGuard } from "@/lib/auth";
-import { getVisitStatsSafe } from "@/lib/visits";
+import { getVisitSourceStatsSafe, getVisitStatsSafe } from "@/lib/visits";
 import { loadOutsideWindow } from "@/lib/window-cache";
 
 export const runtime = "nodejs";
@@ -18,6 +18,9 @@ export async function GET(req: NextRequest) {
   const denied = await adminGuard();
   if (denied) return denied;
   const fresh = req.nextUrl.searchParams.get("fresh") === "1";
-  const { payload, cached } = await loadOutsideWindow("visits", () => getVisitStatsSafe(), { fresh });
-  return Response.json({ stats: payload, cached }, { headers: { "cache-control": "no-store" } });
+  const [statsRes, sourcesRes] = await Promise.all([
+    loadOutsideWindow("visits", () => getVisitStatsSafe(), { fresh }),
+    loadOutsideWindow("visits-sources", () => getVisitSourceStatsSafe(30), { fresh }),
+  ]);
+  return Response.json({ stats: statsRes.payload, sources: sourcesRes.payload, cached: statsRes.cached }, { headers: { "cache-control": "no-store" } });
 }

@@ -17,6 +17,14 @@ export const SITE_VISITS_CREATE_SQL = `CREATE TABLE IF NOT EXISTS "site_visits" 
   "path" text NOT NULL,
   "visitor_key" text,
   "referrer" text,
+  "utm_source" text,
+  "utm_medium" text,
+  "utm_campaign" text,
+  "utm_content" text,
+  "utm_term" text,
+  "gclid" text,
+  "fbclid" text,
+  "landing_page" text,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL
 )`;
 
@@ -50,6 +58,22 @@ async function applyVisitsSchema(): Promise<boolean> {
   await pool.query(SITE_VISITS_CREATE_SQL);
   for (const statement of SITE_VISITS_INDEX_SQL) {
     await pool.query(statement);
+  }
+  // Additive columns for UTM / ad attribution — banner-free (no cookies)
+  const addColumns = [
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "utm_source" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "utm_medium" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "utm_campaign" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "utm_content" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "utm_term" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "gclid" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "fbclid" text`,
+    `ALTER TABLE "site_visits" ADD COLUMN IF NOT EXISTS "landing_page" text`,
+    `CREATE INDEX IF NOT EXISTS "site_visits_utm_source_idx" ON "site_visits" USING btree ("utm_source")`,
+    `CREATE INDEX IF NOT EXISTS "site_visits_referrer_idx" ON "site_visits" USING btree ("referrer")`,
+  ];
+  for (const sql of addColumns) {
+    try { await pool.query(sql); } catch {}
   }
   return true;
 }
