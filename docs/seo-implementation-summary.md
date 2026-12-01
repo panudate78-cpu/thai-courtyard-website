@@ -67,7 +67,7 @@ Business is slow → we made Google show you more often for **“Thai restaurant
 - **Google Business Profile** (see `docs/seo-growth-playbook.md`): Add photos (pad Thai, hero spread), add menu link, set hours Tue–Sat 12–21, set attributes “Dine-in, Takeaway, Family-friendly, BYOB”, add posts “Express Lunch £9.95” weekly, reply to every review with “East Molesey / Hampton Court” naturally.
 - **Ask for 10 reviews**: After every collection, say “If you enjoyed it, a quick Google review at thaicourtyardmolesey.co.uk/review helps us hugely while it’s quiet — takes 30 seconds”. Put QR for `/review` on till/receipt.
 - **Create 1 offer per month**: Admin > Marketing > Create offer “Quiet Wednesdays — 10% off collection” (starts Mon, ends Wed, enabled). It auto-appears on homepage + JSON-LD.
-- **Share weekly**: Post hero image + menu link on Instagram/Facebook/Nextdoor with caption “Fresh Thai curries, Pad Thai, roasted duck — dine-in or collection from Walton Road, 2 mins from Hampton Court Palace. Book: /book”. Link always has `?utm_source=instagram`.
+- **Share weekly**: Post hero image + menu link on Instagram/Facebook/Nextdoor with caption “Fresh Thai curries, Pad Thai, roasted duck — dine-in or collection from Walton Road, a short drive from Hampton Court Palace, about 1 mile from Hampton Court Station. Book: /book”. Link always has `?utm_source=instagram`.
 - **Email VIPs**: When list hits 50, send “Thank you for joining — 10% off your next collection with code VIP10 (show this email)”.
 
 ## Files changed (21)

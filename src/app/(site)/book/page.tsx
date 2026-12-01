@@ -67,7 +67,7 @@ export default async function BookPage() {
       <PageHero
         eyebrow="Reservations"
         title="Book a Table"
-        intro="Join us for authentic Thai food in a warm, cosy setting on Walton Road — 2 minutes from Hampton Court Palace. Send your booking request and we'll confirm as soon as possible."
+        intro="Join us for authentic Thai food in a warm, cosy setting on Walton Road — a short drive from Hampton Court Palace, about 1 mile from Hampton Court Station. Send your booking request and we'll confirm as soon as possible."
         image={IMG.greenCurry}
       />
       <section className="container-x grid gap-10 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-20">
