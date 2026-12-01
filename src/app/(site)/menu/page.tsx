@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
-import { CalendarDays, Info, ShoppingBag } from "lucide-react";
+import { AlertTriangle, CalendarDays, Info, ShoppingBag } from "lucide-react";
 import { AllergenBadges, AllergenLegend, DeliverooButton, DietaryBadges, DietaryLegend, JsonLd, Ornament, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/site/SeoSections";
 import { formatPrice } from "@/lib/format";
@@ -167,6 +167,28 @@ export default async function MenuPage() {
             full allergen list at the bottom ↓
           </a>
         </p>
+      </section>
+      <section className="container-x pt-4" aria-labelledby="allergy-advice-heading">
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 shadow-sm sm:p-6">
+          <h2 id="allergy-advice-heading" className="flex items-center gap-2 font-serif text-lg font-semibold text-amber-950">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+            Allergy Advice
+          </h2>
+          <p className="mt-2 text-sm font-semibold leading-relaxed text-amber-950">
+            Most of our dishes contain <span className="underline decoration-amber-600 underline-offset-4">FISH SAUCE (FISH), SOYA, GLUTEN, GARLIC &amp; SESAME OIL</span>. Cooking wine &amp; shrimp paste are also used. Some dishes may contain the following 14 allergens:
+          </p>
+          <div className="mt-4">
+            <AllergenLegend compact />
+          </div>
+          <div className="mt-4 rounded-xl bg-white p-3 text-xs leading-relaxed text-charcoal/70 ring-1 ring-amber-200 sm:p-4">
+            <p>
+              <strong className="font-semibold text-charcoal">Please tell us about any allergy before you order</strong> — we will do our best to advise you. Our kitchen handles nuts, gluten, crustaceans, molluscs, eggs, fish and more, so <strong>we cannot guarantee any dish is completely allergen-free</strong>.
+            </p>
+            <p className="mt-2 text-[11px] text-charcoal/50">
+              Numbers follow EU/FSA ordering: 1 Celery, 2 Gluten, 3 Crustaceans, 4 Eggs, 5 Fish, 6 Lupin, 7 Milk, 8 Molluscs, 9 Mustard, 10 Tree nuts, 11 Peanuts, 12 Sesame, 13 Soya, 14 Sulphites. Hover/tap a badge for details.
+            </p>
+          </div>
+        </div>
       </section>
       <section className="container-x py-6 sm:py-7">
   <div className="rounded-2xl border border-gold/30 bg-cream-dark p-5 sm:p-6">
