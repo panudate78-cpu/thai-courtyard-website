@@ -4,19 +4,51 @@ import { SITE } from "@/lib/site";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-// GET — config check so the Studio can warn when FACEBOOK_PAGE_TOKEN is missing.
-// Never exposes the token itself.
+const GRAPH = "https://graph.facebook.com/v21.0";
+const APP_ID = SITE.facebookAppId || "1425131170092580";
+
+// GET — config + live token health (never exposes the token itself).
+// Used by Social Studio to show amber "not configured" or red "expired" banner without needing to press Publish.
 export async function GET() {
   const denied = await adminGuard();
   if (denied) return denied;
   const pageId = (process.env.FACEBOOK_PAGE_ID || process.env.NEXT_PUBLIC_FACEBOOK_PAGE_ID || "").trim();
   const token = (process.env.FACEBOOK_PAGE_TOKEN || "").trim();
+
+  let tokenHealthy: boolean | null = null;
+  let tokenError: string | null = null;
+
+  if (token) {
+    try {
+      // Lightweight validation — does the token work for /me? Works for both user and Page tokens.
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 6000);
+      const r = await fetch(`${GRAPH}/me?fields=id,name&access_token=${encodeURIComponent(token)}`, {
+        cache: "no-store",
+        signal: ctrl.signal,
+      });
+      clearTimeout(t);
+      const j = (await r.json().catch(() => null)) as { id?: string; name?: string; error?: { message?: string; code?: number; subcode?: number } } | null;
+      if (r.ok && j?.id) {
+        tokenHealthy = true;
+      } else {
+        tokenHealthy = false;
+        tokenError = j?.error?.message || `Facebook said HTTP ${r.status}`;
+      }
+    } catch (e) {
+      tokenHealthy = false;
+      tokenError = e instanceof Error ? e.message : "Could not reach Facebook";
+    }
+  }
+
   return Response.json({
     ok: true,
     configured: Boolean(pageId && token),
     pageIdSet: Boolean(pageId),
     tokenSet: Boolean(token),
     pageIdPreview: pageId ? (pageId.length > 40 ? pageId.slice(0, 40) + "…" : pageId) : null,
+    tokenHealthy,
+    tokenError,
   });
 }
 
@@ -48,7 +80,6 @@ export async function POST(req: Request) {
   // Strip surrounding quotes if pasted with them
   const cleanToken = token.replace(/^['"]|['"]$/g, "");
 
-  const api = "https://graph.facebook.com/v21.0";
   const siteUrl = (SITE.url || "https://www.thaicourtyardmolesey.co.uk").replace(/\/$/, "");
 
   // Helper: try to load a small default photo so a post never renders as the blank white link card.
@@ -91,6 +122,32 @@ export async function POST(req: Request) {
     }
   }
 
+  function renewalHint(raw: string): string {
+    // Expired session is the #1 failure mode — give a full renewal guide, not just a tip.
+    if (/Session has expired|Error validating access token|expired/i.test(raw)) {
+      return (
+        raw +
+        "\n\n— Your Page token expired (this one was from Fri 27-Nov-26 15:00 PST — short-lived tokens last ~1-2h, extended ones 60 days).\n\n" +
+        "Fix in 2 minutes — get a fresh LONG-LIVED Page token:\n" +
+        `1) Open Graph API Explorer: https://developers.facebook.com/tools/explorer/?method=GET&path=me%3Ffields%3Did%2Cname&version=v21.0\n` +
+        `   • Top-right “Meta App” → select your app (${APP_ID}).\n` +
+        `   • “User or Page” dropdown → choose *ThaiCourtyardMolesey* (your PAGE — not your personal profile).\n` +
+        `   • Permissions → add: pages_manage_posts, pages_read_engagement, pages_show_list, public_profile → “Generate Access Token”.\n` +
+        `2) Copy the token (starts EAA…). Extend it to long-lived (60 days):\n` +
+        `   • Paste it at https://developers.facebook.com/tools/debug/accesstoken/ → “Extend Access Token”, or\n` +
+        `   • GET https://graph.facebook.com/oauth/access_token?grant_type=fb_exchange_token&client_id=${APP_ID}&client_secret=APP_SECRET&fb_exchange_token=SHORT_TOKEN\n` +
+        `   (get APP_SECRET from developers.facebook.com → your app → Settings → Basic).\n` +
+        `3) Vercel → Project thai-courtyard-website → Settings → Environment Variables → edit FACEBOOK_PAGE_TOKEN (Production + Preview + Development) → paste LONG-LIVED token → Save.\n` +
+        `4) Vercel → Deployments → … on latest deployment → Redeploy (or git push). Then Publish again.\n\n` +
+        `Permanent fix (never expires): Business Suite → Business Settings → System Users → Add System User (Admin) → Assets → Assign Page “ThaiCourtyardMolesey” → Generate Token (pages_manage_posts) → use that token in Vercel.`
+      );
+    }
+    if (/access token|permission|manage_pages|publish|invalid.*token/i.test(raw)) {
+      return raw + ` — Tip: In Graph API Explorer you must select User or Page = your *Page* (ThaiCourtyardMolesey) not your personal profile, to get a Page token (starts EAA... but longer). Ensure it has pages_manage_posts + pages_read_engagement and hasn't expired.`;
+    }
+    return raw;
+  }
+
   try {
     // If we have an image, publish as a photo post (required for Instagram cross-post)
     // Also: if no user image, use the house default so every Facebook post has a picture (fixes blank white card).
@@ -124,7 +181,7 @@ export async function POST(req: Request) {
       const ext = mime.split("/")[1] || "jpg";
       form.append("source", blob, `upload.${ext}`);
 
-      const res = await fetch(`${api}/${encodeURIComponent(pageId)}/photos`, {
+      const res = await fetch(`${GRAPH}/${encodeURIComponent(pageId)}/photos`, {
         method: "POST",
         body: form,
       });
@@ -132,10 +189,10 @@ export async function POST(req: Request) {
       let data: { id?: string; post_id?: string; error?: { message?: string; error_user_title?: string; error_user_msg?: string; code?: number; type?: string } } = {};
       try { data = JSON.parse(text); } catch { data = {} as any; }
       if (!res.ok || (!data.id && !data.post_id)) {
-        const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 400) || `Facebook error ${res.status}`;
-        const hint = /access token|permission|manage_pages|publish|invalid.*token|expired/i.test(raw) ? " — Tip: In Graph API Explorer you must select User or Page = your *Page* (ThaiCourtyardMolesey) not your personal profile, to get a Page token (starts EAA... but longer). Ensure it has pages_manage_posts + pages_read_engagement and hasn't expired." : "";
+        const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 600) || `Facebook error ${res.status}`;
+        const msg = renewalHint(raw);
         console.error("[social/publish] /photos failed", { status: res.status, body: text.slice(0, 800) });
-        return Response.json({ error: raw + hint }, { status: 400 });
+        return Response.json({ error: msg, code: /Session has expired|expired/i.test(raw) ? "TOKEN_EXPIRED" : undefined }, { status: 400 });
       }
       const wasDefault = !imageData;
       return Response.json({ ok: true, id: data.post_id || data.id, via: "photo", usedDefaultImage: wasDefault });
@@ -152,7 +209,7 @@ export async function POST(req: Request) {
     params.set("message", caption);
     params.set("link", link);
     params.set("access_token", cleanToken);
-    const res = await fetch(`${api}/${encodeURIComponent(pageId)}/feed`, {
+    const res = await fetch(`${GRAPH}/${encodeURIComponent(pageId)}/feed`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params.toString(),
@@ -161,14 +218,14 @@ export async function POST(req: Request) {
     let data: { id?: string; error?: { message?: string; error_user_msg?: string } } = {};
     try { data = JSON.parse(text); } catch { data = {} as any; }
     if (!res.ok || !data.id) {
-      const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 400) || `Facebook error ${res.status}`;
-      const hint = /access token|permission|invalid.*token|expired/i.test(raw) ? " — Ensure FACEBOOK_PAGE_TOKEN is a *Page* token (Graph API Explorer → User or Page = ThaiCourtyardMolesey) with pages_manage_posts." : "";
+      const raw = data.error?.error_user_msg || data.error?.message || text.slice(0, 600) || `Facebook error ${res.status}`;
+      const msg = renewalHint(raw);
       console.error("[social/publish] /feed failed", { status: res.status, body: text.slice(0, 800) });
-      return Response.json({ error: raw + hint }, { status: 400 });
+      return Response.json({ error: msg, code: /Session has expired|expired/i.test(raw) ? "TOKEN_EXPIRED" : undefined }, { status: 400 });
     }
     // Best-effort: ask Facebook to rescrape the link so the correct OG image shows (fixes stale blank cache).
     try {
-      await fetch(`${api}/?id=${encodeURIComponent(link)}&scrape=true&access_token=${encodeURIComponent(cleanToken)}`, { method: "POST" });
+      await fetch(`${GRAPH}/?id=${encodeURIComponent(link)}&scrape=true&access_token=${encodeURIComponent(cleanToken)}`, { method: "POST" });
     } catch {}
     return Response.json({ ok: true, id: data.id, via: "feed", note: "Posted as link preview. If a blank white card still shows, use Upload a photo — photo posts always show your image and auto-share to Instagram." });
   } catch (e) {

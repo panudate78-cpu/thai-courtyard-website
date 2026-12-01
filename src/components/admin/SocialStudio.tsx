@@ -264,7 +264,7 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
   const [publishImage, setPublishImage] = useState<string | null>(null);
   const [publishing, setPublishing] = useState<number | null>(null);
   const [publishMsg, setPublishMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
-  const [fbConfig, setFbConfig] = useState<{ configured: boolean; tokenSet: boolean; pageIdSet: boolean; pageIdPreview: string | null } | null>(null);
+  const [fbConfig, setFbConfig] = useState<{ configured: boolean; tokenSet: boolean; pageIdSet: boolean; pageIdPreview: string | null; tokenHealthy: boolean | null; tokenError: string | null } | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const publishMsgRef = useRef<HTMLDivElement>(null);
 
@@ -456,7 +456,29 @@ export function SocialStudio({ dishes, offers }: { dishes: SocialDish[]; offers:
         </div>
       ) : null}
 
-      {fbConfig && !fbConfig.configured ? (
+      {fbConfig && fbConfig.tokenHealthy === false ? (
+        <div className="rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
+          <div className="flex gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-red-900">Facebook token has expired — Publish will fail until you refresh it</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-red-800">{fbConfig.tokenError || "Session has expired. The Page token is no longer valid."}</p>
+              <div className="mt-3 rounded-xl bg-white p-3 text-xs leading-5 text-zinc-700 ring-1 ring-black/5">
+                <p className="font-semibold text-zinc-900">Fix in 2 minutes — get a long-lived Page token (60 days, or permanent with System User)</p>
+                <ol className="mt-2 list-decimal space-y-1 pl-5">
+                  <li>Open <a href="https://developers.facebook.com/tools/explorer/?method=GET&path=me%3Ffields%3Did%2Cname&version=v21.0" target="_blank" rel="noopener noreferrer" className="font-medium text-[#1877F2] underline">Graph API Explorer</a> → top-right <em>Meta App</em> = your app (<code className="font-mono text-[11px]">1425131170092580</code>) → <em>User or Page</em> = <strong>ThaiCourtyardMolesey</strong> (your <em>Page</em>, not personal profile).</li>
+                  <li>Permissions: add <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] ring-1 ring-black/10">pages_manage_posts</code> <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] ring-1 ring-black/10">pages_read_engagement</code> <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] ring-1 ring-black/10">pages_show_list</code> → <em>Generate Access Token</em>.</li>
+                  <li>Copy token (starts <code className="font-mono">EAA…</code>). Extend to 60 days: paste at <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener noreferrer" className="font-medium text-[#1877F2] underline">Access Token Debugger</a> → “Extend” — or call <code className="break-all font-mono text-[11px]">GET https://graph.facebook.com/oauth/access_token?grant_type=fb_exchange_token&amp;client_id=1425131170092580&amp;client_secret=APP_SECRET&amp;fb_exchange_token=SHORT_TOKEN</code> (APP_SECRET from Developers → your app → Settings → Basic).</li>
+                  <li>Vercel → Project <em>thai-courtyard-website</em> → Settings → Environment Variables → edit <code className="font-mono">FACEBOOK_PAGE_TOKEN</code> (Production + Preview + Development) → paste long-lived token → Save.</li>
+                  <li>Vercel → Deployments → ••• on latest deployment → Redeploy. Then Publish again — will succeed.</li>
+                </ol>
+                <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-xs leading-5 text-amber-900 ring-1 ring-amber-200"><strong>Permanent (never expires):</strong> Business Suite → Business Settings → System Users → Add System User (Admin) → Assets → assign Page “ThaiCourtyardMolesey” → Generate Token with <code className="font-mono">pages_manage_posts</code> → use that token in Vercel.</p>
+                <p className="mt-2 text-xs text-zinc-500">Current: Page {fbConfig.pageIdSet ? `“${fbConfig.pageIdPreview}” ✓` : "missing ✗"} · Token set but invalid/expired. App ID 1425131170092580.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : fbConfig && !fbConfig.configured ? (
         <div className="flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900 ring-1 ring-amber-200">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <div className="min-w-0">
