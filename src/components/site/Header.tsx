@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bike, CalendarDays, Menu, Phone, ShoppingBag, X } from "lucide-react";
-import { IMG } from "@/lib/image-manifest";
 import { NAV_LINKS, SITE } from "@/lib/site";
+import { LogoVideo } from "./Logo";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -15,7 +14,7 @@ function isActive(pathname: string, href: string) {
 function Brand({ onClick }: { onClick?: () => void }) {
   return (
     <Link href="/" className="flex items-center gap-3 rounded-lg" aria-label="Thai Courtyard — home" onClick={onClick}>
-      <Image src={IMG.logo.src} alt="" width={50} height={48} loading="eager" className="h-10 w-auto lg:h-12" />
+      <LogoVideo width={50} height={48} className="h-10 w-auto lg:h-12" alt="" />
       <span className="leading-none">
         <span className="block font-serif text-[1.4rem] font-semibold tracking-wide text-gold-light lg:text-[1.6rem]">
           Thai Courtyard
