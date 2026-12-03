@@ -130,14 +130,10 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   }, [itemsById]);
 
   // Keep selected category valid if menu changes; default to first category (no "All" view).
-  // Also nudge off Set Lunch when its window closes.
   useEffect(() => {
     if (!categories.length) return;
-    const avail = setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c));
-    if (!avail.some((c) => c.id === activeCategory)) {
-      setActiveCategory(avail[0]?.id ?? categories[0].id);
-    }
-  }, [categories, activeCategory, setLunchWindowOpen]);
+    if (!categories.some((c) => c.id === activeCategory)) setActiveCategory(categories[0].id);
+  }, [categories, activeCategory]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -264,8 +260,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const q = query.trim().toLowerCase();
   // Without the "All dishes" tab the left pane is one category at a time; when searching,
   // show matches across all categories so search still feels global.
-  const effectiveCategories = setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c));
-  const baseCategories = q ? effectiveCategories : effectiveCategories.filter((c) => c.id === activeCategory);
+  const baseCategories = q ? categories : categories.filter((c) => c.id === activeCategory);
   const visibleCategories = baseCategories
     .map((c) => ({
       ...c,
@@ -399,7 +394,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
             />
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-            {(setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c))).map((c) => (
+            {categories.map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -433,11 +428,6 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
             <Clock className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
             <span><strong>Express Lunch</strong> — Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup. Tiers: Veg/Tofu £9.95 · Chicken £10.50 · Beef £11.50 · King Prawns £12.50. +£1 for coconut/egg fried rice · Pad Grapow +£1</span>
-          </div>
-        ) : categories.some(isSetLunchCategory) ? (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-sand bg-cream px-3 py-2.5 text-sm text-charcoal/70">
-            <Clock className="h-4 w-4 shrink-0 text-charcoal/50" aria-hidden="true" />
-            <span><strong>Express Lunch</strong> — available Tue–Sat 12:00–15:00 (orders from 11:45). Check back at lunchtime.</span>
           </div>
         ) : null}
 
