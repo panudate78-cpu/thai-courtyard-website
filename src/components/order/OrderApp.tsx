@@ -119,6 +119,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const menuListRef = useRef<HTMLDivElement>(null);
   const [days, setDays] = useState<SlotDay[]>(initialDays);
   const [nowTick, setNowTick] = useState(() => londonNow().minutes);
   // Computed Set Lunch window (reacts to nowTick every 30s)
@@ -154,6 +155,27 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
       setActiveCategory(displayCategories[0]?.id ?? categories[0].id);
     }
   }, [categories, activeCategory, displayCategories]);
+
+  // When user switches category (e.g. Starters -> Curries) while scrolled at bottom, bring them back to top
+  useEffect(() => {
+    // Don't scroll on initial mount — only when activeCategory actually changes after hydration
+    if (!hydrated) return;
+    const el = menuListRef.current;
+    if (!el) return;
+    // Use rAF to wait for new category DOM to paint
+    requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      // If list is already near top, no need to scroll; otherwise scroll to its top with header offset
+      const offset = 90; // sticky header (64px) + chips (~26px)
+      const top = window.scrollY + rect.top - offset;
+      if (top < window.scrollY - 20) {
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      } else if (rect.top < 80) {
+        // Already near top, just ensure it is visible
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }, [activeCategory, hydrated]);
 
   // When lunch window ends and Express Lunch is still selected, keep it browsable
   // (user can stay), but new visitors after 15:00 will start on Starters due to initial sort.
@@ -465,6 +487,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
           </div>
         ) : null}
 
+        <div ref={menuListRef} className="scroll-mt-28" id="order-menu-list">
         {visibleCategories.length === 0 ? (
           <div className="py-20 text-center text-charcoal/65">
             <p>No dishes match your search.</p>
@@ -497,6 +520,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
             </section>
           ))
         )}
+        </div>
       </div>
 
       <aside className="hidden lg:block" aria-label="Your basket">
