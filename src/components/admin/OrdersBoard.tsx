@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { escapeHtml, formatPrice } from "@/lib/format";
 import { formatDateLong, fromMinutes, londonDateTime, londonNow, relativeDayLabel, toMinutes, type LondonNow } from "@/lib/hours";
-import { POLL_INTERVALS, SERVICE_WINDOW } from "@/lib/refresh-schedule";
+import { POLL_INTERVALS, SERVICE_WINDOW, isServiceWindowOpen } from "@/lib/refresh-schedule";
 import { usePolling, useServiceWindow } from "@/lib/use-polling";
 import type { OrderStatus, OrderView } from "@/lib/types";
 
@@ -269,8 +269,12 @@ if (incoming.length) {
   playChime(audio.current);
 }
   // Auto-print via RawBT queue (shares printer with SumUp) — no tap needed
+  // Paused outside Tue–Sat 12:00–21:00 like the website — saves CU + no night kitchen prints
   if (autoPrintRef.current) {
+    const windowOpen = isServiceWindowOpen();
     for (const o of incoming) {
+      const isTest = o.customerName.includes("TEST") || o.phone === "07000 000000" || (o.instructions && o.instructions.includes("TEST TICKET"));
+      if (!windowOpen && !isTest) continue;
       try {
         printTicket(o);
       } catch {}
@@ -369,8 +373,9 @@ localStorage.setItem("soundOn", String(next));
 
   // Keep tablet screen awake when AUTO-PRINT ON — otherwise Chrome suspends polling when screen off
   // Uses Wake Lock API (Chrome Android) — falls back gracefully on iOS/desktop
+  // Also paused outside Tue–Sat 12:00–21:00 like the website
   useEffect(() => {
-    if (!autoPrintOn) return;
+    if (!autoPrintOn || !isServiceWindowOpen()) return;
     let lock: WakeLockSentinel | null = null;
     let released = false;
     async function requestLock() {
@@ -380,7 +385,7 @@ localStorage.setItem("soundOn", String(next));
           // @ts-ignore
           lock = await (navigator as any).wakeLock.request("screen");
           lock?.addEventListener("release", () => {
-            if (!released && document.visibilityState === "visible" && autoPrintRef.current) {
+            if (!released && document.visibilityState === "visible" && autoPrintRef.current && isServiceWindowOpen()) {
               // Re-request if released by system (e.g. low battery)
               setTimeout(() => { if (autoPrintRef.current) requestLock(); }, 1000);
             }
@@ -390,7 +395,7 @@ localStorage.setItem("soundOn", String(next));
     }
     requestLock();
     const onVisibility = () => {
-      if (document.visibilityState === "visible" && autoPrintRef.current) requestLock();
+      if (document.visibilityState === "visible" && autoPrintRef.current && isServiceWindowOpen()) requestLock();
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -487,7 +492,7 @@ localStorage.setItem("soundOn", String(next));
           onClick={toggleAutoPrint}
           className={autoPrintOn ? "adm-btn-primary" : "adm-btn"}
           aria-pressed={autoPrintOn}
-          title={autoPrintOn ? "New online orders will auto-print to your RawBT thermal (shared with SumUp)" : "Tap to auto-print new online orders to RawBT thermal"}
+          title={autoPrintOn ? "Auto-print ON — Tue–Sat 12:00–21:00 via RawBT (shared with SumUp). Paused outside hours like the website." : "Tap to auto-print new orders Tue–Sat 12:00–21:00 via RawBT (paused outside hours like website)"}
         >
           <Printer aria-hidden="true" />
           {autoPrintOn ? "AUTO-PRINT ON" : "AUTO-PRINT OFF"}
