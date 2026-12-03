@@ -98,6 +98,11 @@ async function ensureSetLunchCategory() {
       ["Beef", 155],
       ["King Prawns", 255],
     ];
+    const SPICE_CHOICES: Array<[string, number]> = [
+      ["Mild", 0],
+      ["Spicy", 0],
+      ["Extra Hot", 0],
+    ];
     // Free soft drink included — only drinks normally £2.50 / £2.95 are offered as free
     const FREE_DRINK_CHOICES: Array<[string, number]> = [
       ["Coke 330ml", 0],
@@ -130,20 +135,41 @@ async function ensureSetLunchCategory() {
           await db.update(menuCategories).set({ name: "Express Lunch", description: desiredDesc }).where(eq(menuCategories.id, found.id));
           needsUpdate = true;
         }
-        // Migration for existing Express Lunch: add free drink group + fix Pad Grapow
+        // Migration for existing Express Lunch: add free drink + spice groups + fix Pad Grapow
         try {
           const groupsForCat = await db.select().from(optionGroups).where(eq(optionGroups.categoryId, found.id));
-          // Ensure Free Soft Drink is at sortOrder 2 (so Pad Grapow fried egg at 1 appears above it)
+          // Ensure Spice Level exists and Free Soft Drink is at sortOrder 4 (so rice 2 and fried egg 3 appear above it)
+          const hasSpice = groupsForCat.some((g) => /spice.*level/i.test(g.name));
+          if (!hasSpice) {
+            const [g] = await db.insert(optionGroups).values({ name: "Spice Level", required: true, maxSelect: 1, sortOrder: 1, categoryId: found.id, itemId: null }).returning({ id: optionGroups.id });
+            await db.insert(optionChoices).values(SPICE_CHOICES.map(([nm, p], idx) => ({ groupId: g.id, name: nm, pricePence: p, sortOrder: idx })));
+            console.info("[db] added Spice Level group to Express Lunch");
+          } else {
+            for (const g of groupsForCat) {
+              if (/spice.*level/i.test(g.name) && g.sortOrder !== 1) {
+                await db.update(optionGroups).set({ sortOrder: 1 }).where(eq(optionGroups.id, g.id));
+              }
+            }
+          }
           for (const g of groupsForCat) {
-            if (/free.*drink/i.test(g.name) && g.sortOrder !== 2) {
-              await db.update(optionGroups).set({ sortOrder: 2 }).where(eq(optionGroups.id, g.id));
+            if (/free.*drink/i.test(g.name) && g.sortOrder !== 4) {
+              await db.update(optionGroups).set({ sortOrder: 4 }).where(eq(optionGroups.id, g.id));
             }
           }
           const hasFreeDrink = groupsForCat.some((g) => /free.*drink/i.test(g.name));
           if (!hasFreeDrink) {
-            const [g] = await db.insert(optionGroups).values({ name: "Free Soft Drink", required: true, maxSelect: 1, sortOrder: 2, categoryId: found.id, itemId: null }).returning({ id: optionGroups.id });
+            const [g] = await db.insert(optionGroups).values({ name: "Free Soft Drink", required: true, maxSelect: 1, sortOrder: 4, categoryId: found.id, itemId: null }).returning({ id: optionGroups.id });
             await db.insert(optionChoices).values(FREE_DRINK_CHOICES.map(([nm, p], idx) => ({ groupId: g.id, name: nm, pricePence: p, sortOrder: idx })));
             console.info("[db] added Free Soft Drink group to Express Lunch");
+          }
+          // Ensure all Rice groups are at sortOrder 2 (after spice at 1)
+          for (const item of itemsForCat) {
+            const rgs = await db.select().from(optionGroups).where(eq(optionGroups.itemId, item.id));
+            for (const g of rgs) {
+              if (/^rice$/i.test(g.name) && g.sortOrder !== 2) {
+                await db.update(optionGroups).set({ sortOrder: 2 }).where(eq(optionGroups.id, g.id));
+              }
+            }
           }
           // Fix Pad Grapow: was 1095 (+£1 extra) now 995 with optional fried egg +£1
           const padGrapow = itemsForCat.find((i) => i.name === "Pad Grapow");
@@ -162,14 +188,20 @@ async function ensureSetLunchCategory() {
               if (choices.some((c) => /fried egg/i.test(c.name))) hasFriedEggChoice = true;
             }
             if (!hasFriedEggChoice) {
-              const [g] = await db.insert(optionGroups).values({ name: "Add Fried Egg", required: false, maxSelect: 1, sortOrder: 1, itemId: padGrapow.id }).returning({ id: optionGroups.id });
+              const [g] = await db.insert(optionGroups).values({ name: "Add Fried Egg", required: false, maxSelect: 1, sortOrder: 3, itemId: padGrapow.id }).returning({ id: optionGroups.id });
               await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
               console.info("[db] added fried egg option to Pad Grapow");
             }
-            // Ensure existing fried egg groups are at sortOrder 1 (above free drink at 2)
+            // Ensure existing fried egg groups are at sortOrder 3 (above free drink at 4, after rice at 2)
             for (const g of itemGroups) {
-              if (/fried egg|extras/i.test(g.name) && g.sortOrder !== 1) {
-                await db.update(optionGroups).set({ sortOrder: 1 }).where(eq(optionGroups.id, g.id));
+              if (/fried egg|extras/i.test(g.name) && g.sortOrder !== 3) {
+                await db.update(optionGroups).set({ sortOrder: 3 }).where(eq(optionGroups.id, g.id));
+              }
+            }
+            // Ensure rice groups are at sortOrder 2 (after spice at 1)
+            for (const g of itemGroups) {
+              if (/^rice$/i.test(g.name) && g.sortOrder !== 2) {
+                await db.update(optionGroups).set({ sortOrder: 2 }).where(eq(optionGroups.id, g.id));
               }
             }
             // Also ensure Khao Pad still has fried egg (in case missing)
@@ -177,8 +209,8 @@ async function ensureSetLunchCategory() {
             if (khaoPad) {
               const kg = await db.select().from(optionGroups).where(eq(optionGroups.itemId, khaoPad.id));
               for (const g of kg) {
-                if (/fried egg|extras/i.test(g.name) && g.sortOrder !== 1) {
-                  await db.update(optionGroups).set({ sortOrder: 1 }).where(eq(optionGroups.id, g.id));
+                if (/fried egg|extras/i.test(g.name) && g.sortOrder !== 3) {
+                  await db.update(optionGroups).set({ sortOrder: 3 }).where(eq(optionGroups.id, g.id));
                 }
               }
               let khaoHasEgg = false;
@@ -187,7 +219,7 @@ async function ensureSetLunchCategory() {
                 if (ch.some((c) => /fried egg/i.test(c.name))) khaoHasEgg = true;
               }
               if (!khaoHasEgg) {
-                const [g] = await db.insert(optionGroups).values({ name: "Extras", required: false, maxSelect: 1, sortOrder: 1, itemId: khaoPad.id }).returning({ id: optionGroups.id });
+                const [g] = await db.insert(optionGroups).values({ name: "Extras", required: false, maxSelect: 1, sortOrder: 3, itemId: khaoPad.id }).returning({ id: optionGroups.id });
                 await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
               }
               // Fix Khao Pad description if still has +£1.00
@@ -234,14 +266,29 @@ async function ensureSetLunchCategory() {
     await db.insert(optionChoices).values(
       PROTEIN_CHOICES.map(([name, pricePence], i) => ({ groupId: proteinGroup.id, name, pricePence, sortOrder: i })),
     );
-    // Category-level free soft drink (included, only £2.50/£2.95 drinks) — sortOrder 2 so Pad Grapow fried egg (1) appears above it
+    // Spice level — same as main menu (Mild / Spicy / Extra Hot), required
+    const [spiceGroup] = await db
+      .insert(optionGroups)
+      .values({
+        name: "Spice Level",
+        required: true,
+        maxSelect: 1,
+        sortOrder: 1,
+        categoryId: catId,
+        itemId: null,
+      })
+      .returning({ id: optionGroups.id });
+    await db.insert(optionChoices).values(
+      SPICE_CHOICES.map(([name, pricePence], i) => ({ groupId: spiceGroup.id, name, pricePence, sortOrder: i })),
+    );
+    // Category-level free soft drink (included, only £2.50/£2.95 drinks) — sortOrder 4 so rice (2) and fried egg (3) appear above it
     const [drinkGroup] = await db
       .insert(optionGroups)
       .values({
         name: "Free Soft Drink",
         required: true,
         maxSelect: 1,
-        sortOrder: 2,
+        sortOrder: 4,
         categoryId: catId,
         itemId: null,
       })
@@ -269,7 +316,7 @@ async function ensureSetLunchCategory() {
       if (riceDishNames.has(item.name)) {
         const [g] = await db
           .insert(optionGroups)
-          .values({ name: "Rice", required: true, maxSelect: 1, sortOrder: 0, itemId: row.id })
+          .values({ name: "Rice", required: true, maxSelect: 1, sortOrder: 2, itemId: row.id })
           .returning({ id: optionGroups.id });
         await db.insert(optionChoices).values(
           RICE_CHOICES.map(([nm, p], idx) => ({ groupId: g.id, name: nm, pricePence: p, sortOrder: idx })),
@@ -279,7 +326,7 @@ async function ensureSetLunchCategory() {
         const groupName = item.name === "Pad Grapow" ? "Add Fried Egg" : "Extras";
         const [g] = await db
           .insert(optionGroups)
-          .values({ name: groupName, required: false, maxSelect: 1, sortOrder: 1, itemId: row.id })
+          .values({ name: groupName, required: false, maxSelect: 1, sortOrder: 3, itemId: row.id })
           .returning({ id: optionGroups.id });
         await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
       }

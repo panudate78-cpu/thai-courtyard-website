@@ -461,7 +461,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
                 {setLunchWindowOpen ? (
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
             <Clock className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span><strong>Express Lunch</strong> — Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup. Tiers: Veg/Tofu £9.95 · Chicken £10.50 · Beef £11.50 · King Prawns £12.50. +£1 for coconut/egg fried rice · Add fried egg +£1 (Khao Pad / Pad Grapow) · Free soft drink (≤£2.95)</span>
+            <span><strong>Express Lunch</strong> — Tue–Sat 12:00–15:00. Tiers: Veg/Tofu £9.95 · Chicken £10.50 · Beef £11.50 · King Prawns £12.50. +£1 for coconut/egg fried rice · Add fried egg +£1 (Khao Pad / Pad Grapow) · Free soft drink (≤£2.95)</span>
           </div>
         ) : null}
 
