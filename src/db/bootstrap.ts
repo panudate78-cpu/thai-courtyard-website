@@ -69,7 +69,7 @@ async function bootstrap() {
 
 async function ensureSetLunchCategory() {
   try {
-    // Express Lunch per printed menu — Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup.
+    // Express Lunch per printed menu — Tue–Sat 12:00–15:00.
     // Tiered by protein, upgrades for rice / fried egg and +£1 for Pad Grapow.
     type LunchItem = { name: string; description: string; price: number; dietary?: string[]; allergens?: string[] };
     const LUNCH_ITEMS: LunchItem[] = [
@@ -130,8 +130,8 @@ async function ensureSetLunchCategory() {
         // Already has Express Lunch dishes — ensure description and missing groups (free drink, Pad Grapow fried egg)
         let needsUpdate = false;
         let newDesc = found.description ?? "";
-        const desiredDesc = "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.";
-        if (found.name !== "Express Lunch" || !found.description?.includes("11:45") || /prawn crackers/i.test(found.description ?? "") || !found.description?.includes("free soft drink")) {
+        const desiredDesc = "Tue–Sat 12:00–15:00 — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.";
+        if (found.name !== "Express Lunch" || found.description?.includes("11:45") || /prawn crackers/i.test(found.description ?? "") || !found.description?.includes("free soft drink") || found.description !== desiredDesc) {
           await db.update(menuCategories).set({ name: "Express Lunch", description: desiredDesc }).where(eq(menuCategories.id, found.id));
           needsUpdate = true;
         }
@@ -245,7 +245,7 @@ async function ensureSetLunchCategory() {
       .insert(menuCategories)
       .values({
         name: "Express Lunch",
-        description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.",
+        description: "Tue–Sat 12:00–15:00 — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.",
         sortOrder: -1,
       })
       .returning({ id: menuCategories.id });
