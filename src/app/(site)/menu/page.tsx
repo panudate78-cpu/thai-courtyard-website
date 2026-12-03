@@ -109,7 +109,7 @@ const MENU_FAQS = [
   { question: "Is Thai Courtyard BYOB?", answer: "Yes — we don't hold an alcohol licence, so you're welcome to bring your own beer, wine or spirits to enjoy with your meal. Corkage charges apply; ask our team for details." },
   { question: "Can I order takeaway for collection?", answer: "Yes. Order online at /order, choose your dishes and collection time (ready from ~20 minutes), then pay in the restaurant by cash or card when you collect. You can also order for Deliveroo delivery." },
   { question: "Do you have vegetarian, vegan and gluten-free options?", answer: "Many dishes can be made with tofu or vegetables and are marked V / VG / GF on the menu as a guide. Please tell us about allergies when ordering — our kitchen handles nuts, gluten, shellfish and more, so we can't guarantee any dish is completely allergen-free." },
-  { question: "What is the Express Lunch Menu?", answer: "Tuesday–Saturday, 12:00–15:00 — choose from 12 curries, stir-fries, noodles or fried rice. £9.95 vegetable/tofu · £10.50 chicken · £11.50 beef · £12.50 king prawns; +£1 for coconut or egg fried rice and Pad Grapow, +£1 fried egg on Khao Pad. Dine-in includes extras — see in store for full details." },
+  { question: "What is the Express Lunch Menu?", answer: "Tuesday–Saturday, 12:00–15:00 — choose from 12 curries, stir-fries, noodles or fried rice. £9.95 vegetable/tofu · £10.50 chicken · £11.50 beef · £12.50 king prawns; +£1 for coconut or egg fried rice, +£1 to add fried egg to Pad Grapow or Khao Pad. Includes free soft drink (choose from drinks priced £2.50 or £2.95). See in store for full details." },
   { question: "Where are you located?", answer: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace, about 1 mile from Hampton Court Station and close to Bushy Park. Easy for Hampton, Thames Ditton, Esher, Walton and Surbiton." },
 ];
 
@@ -196,7 +196,7 @@ export default async function MenuPage() {
     <h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">Express Lunch</h2>
     <p className="mt-1.5 text-xs text-charcoal/70 sm:text-sm">Tue–Sat • 12:00–15:00 • Dine-in & collection</p>
     <p className="mt-3 text-sm leading-relaxed text-charcoal/70">
-      Choice of select curries, stir-fries, noodle or rice dishes. <em>See menu in store for full details.</em>
+      Choice of select curries, stir-fries, noodle or rice dishes — includes free soft drink. <em>See menu in store for full details.</em>
     </p>
     <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
       <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Vegetable or Tofu</strong><br />£9.95</div>
@@ -204,7 +204,7 @@ export default async function MenuPage() {
       <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Beef</strong><br />£11.50</div>
       <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>King Prawns</strong><br />£12.50</div>
     </div>
-    <p className="mt-3 text-xs leading-relaxed text-charcoal/60">Served with steamed rice (curries & stir-fries) — £1 extra for coconut or egg fried rice. Pad Grapow +£1 · Khao Pad add fried egg +£1. Collection & dine-in.</p>
+    <p className="mt-3 text-xs leading-relaxed text-charcoal/60">Served with steamed rice (curries & stir-fries) — £1 extra for coconut or egg fried rice. Add fried egg +£1 for Pad Grapow & Khao Pad. Includes free soft drink — choose from £2.50/£2.95 drinks. Collection & dine-in.</p>
   </div>
 </section>
       {menu.map((category, index) => (

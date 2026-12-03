@@ -76,7 +76,7 @@ async function ensureSetLunchCategory() {
       { name: "Green Curry", description: "Aromatic creamy spicy and slightly sweet, fine bean, bamboo shoot, red peppers, fresh basil. (HOT)", price: 995, dietary: ["spicy"] },
       { name: "Red Curry", description: "A little spicier and smokier, courgette, bamboo shoot, fine bean, fresh basil. (SPICY)", price: 995, dietary: ["spicy"] },
       { name: "Sweet and Sour", description: "Colourful tangy and slightly sweet, pineapple, onion, carrot, red peppers.", price: 995 },
-      { name: "Pad Grapow", description: "Classic Thai dish, crushed fresh chilli, garlic, fine bean, red chilli, holy basil. +£1.00", price: 1095, dietary: ["spicy"] },
+      { name: "Pad Grapow", description: "Classic Thai dish, crushed fresh chilli, garlic, fine bean, red chilli, holy basil.", price: 995, dietary: ["spicy"] },
       { name: "Pad Khing", description: "Slightly spicy from fresh ginger and perfectly balanced with savoury sweet note, ginger, mushroom, carrots, spring onions.", price: 995 },
       { name: "Cashew Nut", description: "Stir fried roasted chilli paste, carrot, mushroom, red peppers, onion.", price: 995, dietary: ["nuts"], allergens: ["nuts"] },
       { name: "Pad Kratiem Prik Thai", description: "A classic Thai stir-fry bursting with garlic and pepper flavour, onion, spring onion, topped with fried garlic.", price: 995 },
@@ -85,7 +85,7 @@ async function ensureSetLunchCategory() {
       { name: "Pad Thai", description: "Stir-fried rice noodle with egg, chives, beansprout, topped with crushed peanuts, chilli flakes and a lime wedge.", price: 995, dietary: ["nuts"], allergens: ["nuts"] },
       { name: "Pad Si-Ew", description: "Stir-fried flat thick rice noodles, egg, onion, beansprout, spring onion, carrot.", price: 995 },
       { name: "Pad Kee Mao", description: "Drunken fried noodles with a very spicy flavour and aromatic herbs, egg, garlic, fresh chilli, various vegetables. (HOT)", price: 995, dietary: ["spicy"] },
-      { name: "Khao Pad", description: "A staple Thai fried rice dish, egg, chopped spring onion, garden pea, savoury seasoning. Perfect with fried egg +£1.00", price: 995 },
+      { name: "Khao Pad", description: "A staple Thai fried rice dish, egg, chopped spring onion, garden pea, savoury seasoning.", price: 995 },
     ];
     const RICE_CHOICES: Array<[string, number]> = [
       ["Steamed Rice", 0],
@@ -97,6 +97,17 @@ async function ensureSetLunchCategory() {
       ["Chicken", 55],
       ["Beef", 155],
       ["King Prawns", 255],
+    ];
+    // Free soft drink included — only drinks normally £2.50 / £2.95 are offered as free
+    const FREE_DRINK_CHOICES: Array<[string, number]> = [
+      ["Coke 330ml", 0],
+      ["Diet Coke 330ml", 0],
+      ["Fanta Orange 330ml", 0],
+      ["Sprite 330ml", 0],
+      ["Lipton Lemon Ice Tea 330ml", 0],
+      ["R Whites Lemonade 330ml", 0],
+      ["Still Water 500ml", 0],
+      ["Sparkling Water 500ml", 0],
     ];
 
     const existing = await db.select().from(menuCategories);
@@ -111,13 +122,72 @@ async function ensureSetLunchCategory() {
         await db.delete(menuCategories).where(eq(menuCategories.id, found.id));
         console.info("[db] removed old Set Lunch placeholder, recreating Express Lunch");
       } else {
-        // Already has Express Lunch dishes — keep as is, just ensure visibility/description
-        if (found.name !== "Express Lunch" || !found.description?.includes("11:45") || /prawn crackers/i.test(found.description ?? "")) {
-          await db.update(menuCategories).set({
-            name: "Express Lunch",
-            description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Collection only.",
-          }).where(eq(menuCategories.id, found.id));
+        // Already has Express Lunch dishes — ensure description and missing groups (free drink, Pad Grapow fried egg)
+        let needsUpdate = false;
+        let newDesc = found.description ?? "";
+        const desiredDesc = "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.";
+        if (found.name !== "Express Lunch" || !found.description?.includes("11:45") || /prawn crackers/i.test(found.description ?? "") || !found.description?.includes("free soft drink")) {
+          await db.update(menuCategories).set({ name: "Express Lunch", description: desiredDesc }).where(eq(menuCategories.id, found.id));
+          needsUpdate = true;
         }
+        // Migration for existing Express Lunch: add free drink group + fix Pad Grapow
+        try {
+          const groupsForCat = await db.select().from(optionGroups).where(eq(optionGroups.categoryId, found.id));
+          const hasFreeDrink = groupsForCat.some((g) => /free.*drink/i.test(g.name));
+          if (!hasFreeDrink) {
+            const [g] = await db.insert(optionGroups).values({ name: "Free Soft Drink", required: true, maxSelect: 1, sortOrder: 1, categoryId: found.id, itemId: null }).returning({ id: optionGroups.id });
+            await db.insert(optionChoices).values(FREE_DRINK_CHOICES.map(([nm, p], idx) => ({ groupId: g.id, name: nm, pricePence: p, sortOrder: idx })));
+            console.info("[db] added Free Soft Drink group to Express Lunch");
+          }
+          // Fix Pad Grapow: was 1095 (+£1 extra) now 995 with optional fried egg +£1
+          const padGrapow = itemsForCat.find((i) => i.name === "Pad Grapow");
+          if (padGrapow) {
+            if (padGrapow.pricePence !== 995) {
+              await db.update(menuItems).set({ pricePence: 995, description: "Classic Thai dish, crushed fresh chilli, garlic, fine bean, red chilli, holy basil." }).where(eq(menuItems.id, padGrapow.id));
+            } else if (padGrapow.description?.includes("+£1.00")) {
+              await db.update(menuItems).set({ description: "Classic Thai dish, crushed fresh chilli, garlic, fine bean, red chilli, holy basil." }).where(eq(menuItems.id, padGrapow.id));
+            }
+            const itemGroups = await db.select().from(optionGroups).where(eq(optionGroups.itemId, padGrapow.id));
+            const hasEgg = itemGroups.some((g) => /fried egg/i.test(g.name) || itemGroups.some((ig) => false));
+            // Check choices for fried egg
+            let hasFriedEggChoice = false;
+            for (const g of itemGroups) {
+              const choices = await db.select().from(optionChoices).where(eq(optionChoices.groupId, g.id));
+              if (choices.some((c) => /fried egg/i.test(c.name))) hasFriedEggChoice = true;
+            }
+            if (!hasFriedEggChoice) {
+              const [g] = await db.insert(optionGroups).values({ name: "Add Fried Egg", required: false, maxSelect: 1, sortOrder: 2, itemId: padGrapow.id }).returning({ id: optionGroups.id });
+              await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
+              console.info("[db] added fried egg option to Pad Grapow");
+            }
+            // Also ensure Khao Pad still has fried egg (in case missing)
+            const khaoPad = itemsForCat.find((i) => i.name === "Khao Pad");
+            if (khaoPad) {
+              const kg = await db.select().from(optionGroups).where(eq(optionGroups.itemId, khaoPad.id));
+              let khaoHasEgg = false;
+              for (const g of kg) {
+                const ch = await db.select().from(optionChoices).where(eq(optionChoices.groupId, g.id));
+                if (ch.some((c) => /fried egg/i.test(c.name))) khaoHasEgg = true;
+              }
+              if (!khaoHasEgg) {
+                const [g] = await db.insert(optionGroups).values({ name: "Extras", required: false, maxSelect: 1, sortOrder: 1, itemId: khaoPad.id }).returning({ id: optionGroups.id });
+                await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
+              }
+              // Fix Khao Pad description if still has +£1.00
+              if (khaoPad.description?.includes("+£1.00")) {
+                await db.update(menuItems).set({ description: "A staple Thai fried rice dish, egg, chopped spring onion, garden pea, savoury seasoning." }).where(eq(menuItems.id, khaoPad.id));
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("[db] Express Lunch migration failed", e);
+        }
+        // If we only needed migration but category was otherwise ok, don't recreate — just return after migrations
+        if (!needsUpdate) {
+          // We already did migrations above; if category needed update we already did, but still return
+        }
+        // Ensure we return unless we deleted category (which we didn't)
+        // Check if free drink was added — we have handled, return
         return;
       }
     }
@@ -126,7 +196,7 @@ async function ensureSetLunchCategory() {
       .insert(menuCategories)
       .values({
         name: "Express Lunch",
-        description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Collection only.",
+        description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Includes free soft drink (choose from £2.50/£2.95 drinks). Collection only.",
         sortOrder: -1,
       })
       .returning({ id: menuCategories.id });
@@ -147,8 +217,23 @@ async function ensureSetLunchCategory() {
     await db.insert(optionChoices).values(
       PROTEIN_CHOICES.map(([name, pricePence], i) => ({ groupId: proteinGroup.id, name, pricePence, sortOrder: i })),
     );
+    // Category-level free soft drink (included, only £2.50/£2.95 drinks)
+    const [drinkGroup] = await db
+      .insert(optionGroups)
+      .values({
+        name: "Free Soft Drink",
+        required: true,
+        maxSelect: 1,
+        sortOrder: 1,
+        categoryId: catId,
+        itemId: null,
+      })
+      .returning({ id: optionGroups.id });
+    await db.insert(optionChoices).values(
+      FREE_DRINK_CHOICES.map(([name, pricePence], i) => ({ groupId: drinkGroup.id, name, pricePence, sortOrder: i })),
+    );
 
-    // Insert dishes; rice upgrades as item-level groups for the 8 stir/curry dishes, fried egg for Khao Pad
+    // Insert dishes; rice upgrades as item-level groups for the 8 stir/curry dishes, fried egg for Khao Pad + Pad Grapow
     const riceDishNames = new Set(["Green Curry", "Red Curry", "Sweet and Sour", "Pad Grapow", "Pad Khing", "Cashew Nut", "Pad Kratiem Prik Thai", "Pad Pak"]);
     for (const [i, item] of LUNCH_ITEMS.entries()) {
       const [row] = await db
@@ -173,10 +258,11 @@ async function ensureSetLunchCategory() {
           RICE_CHOICES.map(([nm, p], idx) => ({ groupId: g.id, name: nm, pricePence: p, sortOrder: idx })),
         );
       }
-      if (item.name === "Khao Pad") {
+      if (item.name === "Khao Pad" || item.name === "Pad Grapow") {
+        const groupName = item.name === "Pad Grapow" ? "Add Fried Egg" : "Extras";
         const [g] = await db
           .insert(optionGroups)
-          .values({ name: "Extras", required: false, maxSelect: 1, sortOrder: 1, itemId: row.id })
+          .values({ name: groupName, required: false, maxSelect: 1, sortOrder: 1, itemId: row.id })
           .returning({ id: optionGroups.id });
         await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
       }
