@@ -3,6 +3,13 @@ import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
+// Fonts: previously used next/font/google (Cormorant + Manrope) but offline sandbox build cannot fetch Google Fonts.
+// We keep system fallbacks (fastest LCP) and let next/font be re-enabled in Vercel if desired via env.
+// To re-enable self-hosted Google fonts on Vercel, uncomment the block below — offline builds will then need internet.
+// import { Cormorant_Garamond, Manrope } from "next/font/google";
+// const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-serif", display: "swap", weight: ["400","500","600","700"] });
+// const manrope = Manrope({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+
 const title = "Thai Courtyard | Authentic Thai Restaurant in East Molesey";
 const description = SITE.description;
 
@@ -122,8 +129,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB">
       <head>
-        {/* Preconnect for performance – helps LCP */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://www.google.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>

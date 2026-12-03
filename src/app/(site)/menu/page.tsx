@@ -11,6 +11,8 @@ import { londonNow, weekdayOf } from "@/lib/hours";
 import { getMenu } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { breadcrumbJsonLd, faqJsonLd, menuJsonLd } from "@/lib/seo";
+
+export const revalidate = 60;
 import type { MenuGroup } from "@/lib/types";
 
 function isLunchPriority(at: Date = new Date()): boolean {
@@ -128,7 +130,7 @@ const MENU_FAQS = [
 ];
 
 export default async function MenuPage() {
-  const menuRaw = await getMenu();
+  const menuRaw = await getMenu().catch(() => [] as Awaited<ReturnType<typeof getMenu>>);
   const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
 
   return (
@@ -237,7 +239,7 @@ export default async function MenuPage() {
               </div>
               <ChoicesPanel groups={category.groups} />
               <ul className="mt-6 grid gap-x-8 gap-y-5 sm:mt-8 sm:gap-x-10 sm:gap-y-6 md:grid-cols-2 lg:gap-x-14">
-                {category.items.map((item) => (
+                {category.items.map((item: any) => (
                   <li key={item.id} className={item.available ? "" : "opacity-60"}>
                     <div className="flex items-baseline gap-2 sm:gap-3">
                       <h3 className="font-serif text-base font-semibold text-charcoal sm:text-lg lg:text-xl">{item.name}</h3>
@@ -252,7 +254,7 @@ export default async function MenuPage() {
                     {item.description ? (
                       <p className="mt-1.5 text-xs leading-relaxed text-charcoal/70 sm:text-sm">{item.description}</p>
                     ) : null}
-                    {item.ownGroups.map((g) => (
+                    {item.ownGroups.map((g: any) => (
                       <p key={g.id} className="mt-1 text-xs leading-relaxed text-charcoal/60">
                         <span className="font-semibold text-charcoal/75">{g.name}:</span> {choiceList(g)}
                       </p>

@@ -22,6 +22,8 @@ function sortMenuForDisplay<T extends { name: string; sortOrder: number; id: num
   return [...others, ...lunch];
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const { getResolvedSeo } = await import("@/lib/seo-resolve");
