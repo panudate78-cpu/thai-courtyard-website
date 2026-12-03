@@ -109,7 +109,7 @@ const MENU_FAQS = [
   { question: "Is Thai Courtyard BYOB?", answer: "Yes — we don't hold an alcohol licence, so you're welcome to bring your own beer, wine or spirits to enjoy with your meal. Corkage charges apply; ask our team for details." },
   { question: "Can I order takeaway for collection?", answer: "Yes. Order online at /order, choose your dishes and collection time (ready from ~20 minutes), then pay in the restaurant by cash or card when you collect. You can also order for Deliveroo delivery." },
   { question: "Do you have vegetarian, vegan and gluten-free options?", answer: "Many dishes can be made with tofu or vegetables and are marked V / VG / GF on the menu as a guide. Please tell us about allergies when ordering — our kitchen handles nuts, gluten, shellfish and more, so we can't guarantee any dish is completely allergen-free." },
-  { question: "What is the Express Lunch Menu?", answer: "Tuesday–Saturday, 12:00–15:00 — choose a curry, stir-fry, noodle or rice dish with prawn crackers and a soft drink from £9.95 (vegetable/tofu), £10.50 (chicken/pork) or £11.50 (beef/king prawns). See in store for full details." },
+  { question: "What is the Express Lunch Menu?", answer: "Tuesday–Saturday, 12:00–15:00 — choose from 12 curries, stir-fries, noodles or fried rice with prawn crackers (2 pcs) + soft drink. £9.95 vegetable/tofu · £10.50 chicken · £11.50 beef · £12.50 king prawns; +£1 for coconut or egg fried rice and Pad Grapow, +£1 fried egg on Khao Pad. Menu in store." },
   { question: "Where are you located?", answer: "105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace, about 1 mile from Hampton Court Station and close to Bushy Park. Easy for Hampton, Thames Ditton, Esher, Walton and Surbiton." },
 ];
 
@@ -198,11 +198,13 @@ export default async function MenuPage() {
     <p className="mt-3 text-sm leading-relaxed text-charcoal/70">
       Choice of select curries, stir-fries, noodle or rice dishes with prawn crackers (2 pcs) and a soft drink. <em>See menu in store for more details.</em>
     </p>
-    <div className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3">
+    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
       <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Vegetable or Tofu</strong><br />£9.95</div>
-      <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Chicken or Pork</strong><br />£10.50</div>
-      <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Beef or King Prawns</strong><br />£11.50</div>
+      <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Chicken</strong><br />£10.50</div>
+      <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>Beef</strong><br />£11.50</div>
+      <div className="rounded-xl bg-white p-3 text-sm sm:p-4"><strong>King Prawns</strong><br />£12.50</div>
     </div>
+    <p className="mt-3 text-xs leading-relaxed text-charcoal/60">Served with steamed rice (curries & stir-fries) — £1 extra for coconut or egg fried rice. Pad Grapow +£1 · Khao Pad add fried egg +£1. Includes prawn crackers (2 pcs) + soft drink. Collection & dine-in.</p>
   </div>
 </section>
       {menu.map((category, index) => (

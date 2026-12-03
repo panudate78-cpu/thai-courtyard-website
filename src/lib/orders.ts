@@ -157,6 +157,23 @@ console.log("Customer found:", existingCustomer);
   const itemMap = new Map<number, MenuItem>();
   for (const c of menu) for (const i of c.items) itemMap.set(i.id, i);
 
+  // Express Lunch: collection must be Tue–Sat 12:00–15:00
+  {
+    const catByItemId = new Map<number, string>();
+    for (const c of menu) for (const i of c.items) catByItemId.set(i.id, c.name);
+    const hasExpressLunch = input.items.some((li) => {
+      const cat = catByItemId.get(li.itemId);
+      return cat ? /set lunch|express lunch/i.test(cat) : false;
+    });
+    if (hasExpressLunch) {
+      const mins = (() => { const [h, m] = input.collectionTime.split(":").map(Number); return (h || 0) * 60 + (m || 0); })();
+      const dow = (() => { const [y, mo, d] = input.collectionDate.split("-").map(Number); return new Date(Date.UTC(y || 1970, (mo || 1) - 1, d || 1)).getUTCDay(); })();
+      if (![2, 3, 4, 5, 6].includes(dow) || mins < 12 * 60 || mins >= 15 * 60) {
+        throw new OrderError("Express Lunch is only available Tue–Sat for collection between 12:00 and 15:00. Please choose a lunchtime slot or remove Express Lunch items.");
+      }
+    }
+  }
+
   const lines = input.items.map((line) => {
     const item = itemMap.get(line.itemId);
     if (!item || !item.available) {
