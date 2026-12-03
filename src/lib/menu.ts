@@ -7,7 +7,7 @@ import { isDietaryKey } from "./dietary";
 import type { MenuCategory, MenuChoice, MenuGroup, MenuItem } from "./types";
 
 const byGroupOrder = (a: MenuGroup, b: MenuGroup) =>
-  Number(b.required) - Number(a.required) || a.sortOrder - b.sortOrder || a.id - b.id;
+  a.sortOrder - b.sortOrder || Number(b.required) - Number(a.required) || a.id - b.id;
 
 export async function getMenu(options: { includeHidden?: boolean } = {}): Promise<MenuCategory[]> {
   await ensureDatabase();
