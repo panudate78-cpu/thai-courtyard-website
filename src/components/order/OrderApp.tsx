@@ -162,18 +162,21 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
     if (!hydrated) return;
     const el = menuListRef.current;
     if (!el) return;
-    // Use rAF to wait for new category DOM to paint
+    // Wait two frames so React has painted the new category's items
     requestAnimationFrame(() => {
-      const rect = el.getBoundingClientRect();
-      // If list is already near top, no need to scroll; otherwise scroll to its top with header offset
-      const offset = 90; // sticky header (64px) + chips (~26px)
-      const top = window.scrollY + rect.top - offset;
-      if (top < window.scrollY - 20) {
-        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-      } else if (rect.top < 80) {
-        // Already near top, just ensure it is visible
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        // sticky header is 64px (top-16) + search + chips ≈ 110-130px; use 145 to clear it with room
+        // Measure live header if present for accuracy
+        const sticky = document.querySelector(".sticky.top-16") as HTMLElement | null;
+        const stickyH = sticky ? sticky.offsetHeight : 0;
+        const offset = Math.max(140, stickyH + 16);
+        const targetTop = window.scrollY + rect.top - offset;
+        // Only scroll if not already comfortably at top; clamp to avoid jump when already there
+        if (Math.abs(window.scrollY - targetTop) > 8) {
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        }
+      });
     });
   }, [activeCategory, hydrated]);
 
@@ -487,7 +490,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
           </div>
         ) : null}
 
-        <div ref={menuListRef} className="scroll-mt-28" id="order-menu-list">
+        <div ref={menuListRef} className="scroll-mt-36" id="order-menu-list">
         {visibleCategories.length === 0 ? (
           <div className="py-20 text-center text-charcoal/65">
             <p>No dishes match your search.</p>

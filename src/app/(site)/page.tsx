@@ -27,7 +27,7 @@ import { SITE } from "@/lib/site";
 import type { MenuCategory } from "@/lib/types";
 import { getActiveOffers } from "@/lib/offers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   // Allow admin SEO overrides to flow through if present, otherwise use live copy
@@ -171,7 +171,8 @@ export default async function HomePage() {
           src={IMG.heroSpread.src}
           alt={IMG.heroSpread.alt}
           fill
-          preload
+          priority
+          fetchPriority="high"
           sizes="100vw"
           placeholder="blur"
           blurDataURL={IMG.heroSpread.blurDataURL}

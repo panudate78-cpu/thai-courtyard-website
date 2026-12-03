@@ -197,7 +197,7 @@ export function PageHero({
           src={image.src}
           alt=""
           fill
-          preload
+          priority
           sizes="100vw"
           placeholder="blur"
           blurDataURL={image.blurDataURL}

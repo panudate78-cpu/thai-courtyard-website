@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/ui";
 import { organizationJsonLd, restaurantJsonLd, websiteJsonLd } from "@/lib/seo";
 import { getSettingsSafe } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const settings = await getSettingsSafe();
