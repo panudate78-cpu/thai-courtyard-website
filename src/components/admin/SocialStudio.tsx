@@ -229,8 +229,8 @@ function buildCopy(input: GenInput, platform: "instagram" | "facebook", variant:
 
   if (template === "express") {
     const expressLine = `${emoji ? "☀️ " : ""}Express Lunch — Tue–Sat 12:00–15:00 · Dine-in & collection`;
-    const menuLine = `${emoji ? "🍛 " : ""}Curry, stir-fry, noodles or rice — with prawn crackers (2 pcs) + soft drink.`;
-    const priceLine = `Veg/Tofu £9.95 · Chicken/Pork £10.50 · Beef/King Prawns £11.50`;
+    const menuLine = `${emoji ? "🍛 " : ""}Curry, stir-fry, noodles or rice — freshly cooked to order.`;
+    const priceLine = `Veg/Tofu £9.95 · Chicken £10.50 · Beef £11.50 · King Prawns £12.50`;
     const bodies = [
       `${intro.express[v]}\n\n${expressLine}\n${menuLine}\n${priceLine}\n\nFresh Thai, cooked to order in your lunch hour on Walton Road — light enough for a break, generous enough to keep you going. See menu in store for full details.${custom}\n\n${ctaLine}\n${emoji ? "📍 " : ""}${addressLine()} · Tue–Sat 12–21 (lunch 12–15)`,
       `${intro.express[v]} Express Lunch at Thai Courtyard — 12–3, Tue–Sat.\n\n${menuLine}\n${priceLine} — dine in at 105 Walton Road or order for collection. All freshly cooked, not pre-made. Perfect for your East Molesey lunch break.${custom}\n\n${ctaLine}\n${emoji ? "🕛 " : ""}Tue–Sat 12:00–15:00 · ${SITE.phoneDisplay}`,

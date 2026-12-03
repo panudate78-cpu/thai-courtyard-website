@@ -112,10 +112,10 @@ async function ensureSetLunchCategory() {
         console.info("[db] removed old Set Lunch placeholder, recreating Express Lunch");
       } else {
         // Already has Express Lunch dishes — keep as is, just ensure visibility/description
-        if (found.name !== "Express Lunch" || !found.description?.includes("11:45")) {
+        if (found.name !== "Express Lunch" || !found.description?.includes("11:45") || /prawn crackers/i.test(found.description ?? "")) {
           await db.update(menuCategories).set({
             name: "Express Lunch",
-            description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). All dishes with prawn crackers (2 pcs) + soft drink. Collection only.",
+            description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Collection only.",
           }).where(eq(menuCategories.id, found.id));
         }
         return;
@@ -126,7 +126,7 @@ async function ensureSetLunchCategory() {
       .insert(menuCategories)
       .values({
         name: "Express Lunch",
-        description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). All dishes with prawn crackers (2 pcs) + soft drink. Collection only.",
+        description: "Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup — choose from 12 dishes. Curries & stir-fries served with steamed rice (£1 extra for coconut or egg fried rice). Collection only.",
         sortOrder: -1,
       })
       .returning({ id: menuCategories.id });
