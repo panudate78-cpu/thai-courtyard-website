@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Leaf, Plus, Search, ShoppingBag, X } from "lucide-react";
+import { Check, Clock, Leaf, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { AllergenBadges, DietaryBadges } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
-import { getCollectionDays, type SlotConfig, type SlotDay } from "@/lib/hours";
+import { getCollectionDays, londonNow, toMinutes, weekdayOf, type SlotConfig, type SlotDay } from "@/lib/hours";
 import { hasPriceRange, requiredChoiceHint, startingPrice } from "@/lib/menu-utils";
 import { SITE } from "@/lib/site";
 import type { MenuCategory, MenuItem } from "@/lib/types";
@@ -16,6 +16,26 @@ import { lineKey, reconcileBasket, type BasketLine, type BasketOption } from "./
 const BASKET_KEY = "tc_basket_v1";
 const DETAILS_KEY = "tc_customer_v1";
 const EMPTY_DETAILS: CheckoutDetails = { name: "", phone: "", email: "", instructions: "", company: "" };
+
+// Set Lunch — Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup
+const SET_LUNCH_DAYS = new Set([2, 3, 4, 5, 6]); // Tue=2 .. Sat=6
+const SET_LUNCH_ORDER_OPEN = 11 * 60 + 45; // 11:45
+const SET_LUNCH_OPEN = 12 * 60;
+const SET_LUNCH_CLOSE = 15 * 60;
+
+function isSetLunchCategory(c: MenuCategory): boolean {
+  return /set lunch|express lunch/i.test(c.name);
+}
+function isSetLunchOrderWindowOpen(at: Date = new Date()): boolean {
+  const now = londonNow(at);
+  const day = weekdayOf(now.date);
+  return SET_LUNCH_DAYS.has(day) && now.minutes >= SET_LUNCH_ORDER_OPEN && now.minutes < SET_LUNCH_CLOSE;
+}
+function isSetLunchServiceTime(slot: { date: string; time: string } | null, nowDate: string = londonNow().date): boolean {
+  if (!slot || !slot.date || !slot.time) return false;
+  const mins = toMinutes(slot.time);
+  return mins >= SET_LUNCH_OPEN && mins < SET_LUNCH_CLOSE;
+}
 
 type Props = {
   categories: MenuCategory[];
@@ -85,6 +105,9 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [days, setDays] = useState<SlotDay[]>(initialDays);
+  const [nowTick, setNowTick] = useState(() => londonNow().minutes);
+  // Computed Set Lunch window (reacts to nowTick every 30s)
+  const setLunchWindowOpen = useMemo(() => isSetLunchOrderWindowOpen(), [nowTick]);
   const [slot, setSlot] = useState<Slot>(() => ({ date: initialDays[0]?.date ?? "", time: initialDays[0]?.times[0] ?? "" }));
   const [details, setDetails] = useState<CheckoutDetails>(EMPTY_DETAILS);
   const [submitting, setSubmitting] = useState(false);
@@ -107,10 +130,14 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   }, [itemsById]);
 
   // Keep selected category valid if menu changes; default to first category (no "All" view).
+  // Also nudge off Set Lunch when its window closes.
   useEffect(() => {
     if (!categories.length) return;
-    if (!categories.some((c) => c.id === activeCategory)) setActiveCategory(categories[0].id);
-  }, [categories, activeCategory]);
+    const avail = setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c));
+    if (!avail.some((c) => c.id === activeCategory)) {
+      setActiveCategory(avail[0]?.id ?? categories[0].id);
+    }
+  }, [categories, activeCategory, setLunchWindowOpen]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -121,11 +148,45 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
     }
   }, [basket, hydrated]);
 
-  // Keep collection slots fresh while the page is open.
+  // Tick for Set Lunch window banner (updates without reload)
   useEffect(() => {
-    const update = () => setDays(getCollectionDays(slotConfig));
+    const t = setInterval(() => setNowTick(londonNow().minutes), 30_000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Keep collection slots fresh while the page is open.
+  // Includes 11:45 pre-order window for Express Lunch 12:00 pickup.
+  useEffect(() => {
+    const computeDays = () => {
+      const now = londonNow();
+      let ds = getCollectionDays(slotConfig, now);
+      // If Express Lunch window is open (11:45+) but 12:00 slot is hidden by lead time, inject it
+      const mins = now.minutes;
+      const dow = weekdayOf(now.date);
+      const isLunchDay = SET_LUNCH_DAYS.has(dow);
+      if (isLunchDay && mins >= SET_LUNCH_ORDER_OPEN && mins < SET_LUNCH_CLOSE) {
+        const todayIdx = ds.findIndex((d) => d.date === now.date);
+        if (todayIdx >= 0 && !ds[todayIdx].times.includes("12:00") && slotConfig.closedDates.includes(now.date) === false) {
+          const openMins = 12 * 60;
+          // Only add if ordering would allow 12:00 (within lunch service)
+          if (openMins >= SET_LUNCH_OPEN && openMins < SET_LUNCH_CLOSE) {
+            ds = ds.map((d, idx) => (idx === todayIdx ? { ...d, times: ["12:00", ...d.times].sort() } : d));
+          }
+        } else if (todayIdx === -1 && mins < 12 * 60 + 30) {
+          // Today has no slots yet (lead hid all) but lunch should still be orderable for 12:00
+          const todayTimes = getCollectionDays(slotConfig, { date: now.date, minutes: 11 * 60 + 30 } as any)[0]?.times ?? [];
+          // Fallback: ensure today appears with 12:00+
+          if (!ds.some((d) => d.date === now.date)) {
+            const label = now.date === londonNow().date ? "Today" : now.date;
+            ds = [{ date: now.date, label, times: ["12:00", "12:15", "12:30", "12:45", "13:00"] }, ...ds].slice(0, slotConfig.maxDaysAhead);
+          }
+        }
+      }
+      return ds;
+    };
+    const update = () => setDays(computeDays());
     update();
-    const timer = setInterval(update, 60_000);
+    const timer = setInterval(update, 30_000);
     return () => clearInterval(timer);
   }, [slotConfig]);
 
@@ -203,7 +264,8 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const q = query.trim().toLowerCase();
   // Without the "All dishes" tab the left pane is one category at a time; when searching,
   // show matches across all categories so search still feels global.
-  const baseCategories = q ? categories : categories.filter((c) => c.id === activeCategory);
+  const effectiveCategories = setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c));
+  const baseCategories = q ? effectiveCategories : effectiveCategories.filter((c) => c.id === activeCategory);
   const visibleCategories = baseCategories
     .map((c) => ({
       ...c,
@@ -224,6 +286,16 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
     }
     if (!slot.date || !slot.time) {
       setError("Please choose a collection time.");
+      return;
+    }
+    const hasSetLunch = basket.some(l => {
+      const item = itemsById.get(l.itemId);
+      if (!item) return false;
+      const cat = categories.find(c => c.id === item.categoryId);
+      return cat ? isSetLunchCategory(cat) : false;
+    });
+    if (hasSetLunch && !isSetLunchServiceTime(slot)) {
+      setError("Set Lunch is only for collection between 12:00 and 15:00 (Tue–Sat). Please choose a lunchtime slot or remove Set Lunch items.");
       return;
     }
     setSubmitting(true);
@@ -261,13 +333,42 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
     }
   }
 
+  const hasExpressLunchInBasket = useMemo(() => {
+    return basket.some((l) => {
+      const item = itemsById.get(l.itemId);
+      if (!item) return false;
+      const cat = categories.find((c) => c.id === item.categoryId);
+      return cat ? isSetLunchCategory(cat) : false;
+    });
+  }, [basket, itemsById, categories]);
+
+  const filteredDays = useMemo(() => {
+    if (!hasExpressLunchInBasket) return days;
+    // Express Lunch only 12:00-14:45 service
+    return days
+      .map((d) => ({ ...d, times: d.times.filter((t) => { const m = toMinutes(t); return m >= SET_LUNCH_OPEN && m < SET_LUNCH_CLOSE; }) }))
+      .filter((d) => d.times.length > 0);
+  }, [days, hasExpressLunchInBasket]);
+
+  // Keep slot valid when filtering to lunch-only days
+  useEffect(() => {
+    if (!hasExpressLunchInBasket) return;
+    setSlot((prev) => {
+      if (!prev.date || !prev.time) return prev;
+      const m = toMinutes(prev.time);
+      if (m >= SET_LUNCH_OPEN && m < SET_LUNCH_CLOSE && filteredDays.some((d) => d.date === prev.date && d.times.includes(prev.time))) return prev;
+      const fallback = filteredDays[0];
+      return fallback ? { date: fallback.date, time: fallback.times[0] } : prev;
+    });
+  }, [hasExpressLunchInBasket, filteredDays]);
+
   const panelProps = {
     basket,
     subtotal,
     count,
     onQuantity: setQuantity,
     onRemove: removeLine,
-    days,
+    days: filteredDays,
     slot,
     onSlot: setSlot,
     details,
@@ -298,7 +399,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
             />
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-            {categories.map((c) => (
+            {(setLunchWindowOpen ? categories : categories.filter((c) => !isSetLunchCategory(c))).map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -306,7 +407,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
                 aria-pressed={activeCategory === c.id}
                 className={`chip ${activeCategory === c.id ? "chip-active" : ""}`}
               >
-                {c.name}
+                {c.name}{isSetLunchCategory(c) ? " · 12–3" : ""}
               </button>
             ))}
             <button
@@ -325,6 +426,18 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
           <div role="alert" className="mt-6 rounded-2xl border border-chili/30 bg-chili/5 p-4 text-sm text-chili">
             <strong className="font-semibold">Online ordering is paused.</strong>{" "}
             {pausedMessage || `Please call us on ${SITE.phoneDisplay} to place an order.`}
+          </div>
+        ) : null}
+
+                {setLunchWindowOpen ? (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
+            <Clock className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span><strong>Express Lunch</strong> — Tue–Sat 12:00–15:00, orders from 11:45 for 12:00 pickup. Tiers: Veg/Tofu £9.95 · Chicken £10.50 · Beef £11.50 · King Prawns £12.50. +£1 for coconut/egg fried rice · Pad Grapow +£1</span>
+          </div>
+        ) : categories.some(isSetLunchCategory) ? (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-sand bg-cream px-3 py-2.5 text-sm text-charcoal/70">
+            <Clock className="h-4 w-4 shrink-0 text-charcoal/50" aria-hidden="true" />
+            <span><strong>Express Lunch</strong> — available Tue–Sat 12:00–15:00 (orders from 11:45). Check back at lunchtime.</span>
           </div>
         ) : null}
 
