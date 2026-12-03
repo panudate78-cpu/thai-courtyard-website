@@ -1,9 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Clock, MapPin, Navigation, Phone, Star } from "lucide-react";
 import { LaunchpadCredit } from "@/components/LaunchpadCredit";
 import { DeliverooButton, OpeningHours } from "@/components/ui";
+import { IMG } from "@/lib/image-manifest";
 import { NAV_LINKS, SITE } from "@/lib/site";
-import { LogoVideo } from "./Logo";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -12,7 +13,7 @@ export function Footer() {
       <div className="thai-pattern absolute inset-0 -z-10 opacity-50" aria-hidden="true" />
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
         <div>
-          <LogoVideo width={128} height={122} className="h-28 w-auto" alt="Thai Courtyard — Authentic Thai restaurant East Molesey, Surrey" />
+          <Image src={IMG.logo.src} alt="Thai Courtyard — Authentic Thai restaurant East Molesey, Surrey" width={128} height={122} className="h-28 w-auto" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">
             Authentic Thai cuisine in the heart of East Molesey — warm, cosy & family-friendly. Dine-in, takeaway collection & Deliveroo delivery. BYOB welcome.
           </p>
