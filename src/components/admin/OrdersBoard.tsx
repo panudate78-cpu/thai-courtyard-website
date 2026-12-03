@@ -270,8 +270,11 @@ if (incoming.length) {
 }
   // Auto-print via RawBT queue (shares printer with SumUp) — no tap needed
   // Paused outside Tue–Sat 12:00–21:00 like the website — saves CU + no night kitchen prints
-  if (autoPrintRef.current && isServiceWindowOpen()) {
+  if (autoPrintRef.current) {
+    const windowOpen = isServiceWindowOpen();
     for (const o of incoming) {
+      const isTest = o.customerName.includes("TEST") || o.phone === "07000 000000" || (o.instructions && o.instructions.includes("TEST TICKET"));
+      if (!windowOpen && !isTest) continue;
       try {
         printTicket(o);
       } catch {}
