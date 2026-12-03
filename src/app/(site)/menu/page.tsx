@@ -7,10 +7,24 @@ import { AllergenBadges, AllergenLegend, DeliverooButton, DietaryBadges, Dietary
 import { FaqSection } from "@/components/site/SeoSections";
 import { formatPrice } from "@/lib/format";
 import { IMG, type SiteImage } from "@/lib/image-manifest";
+import { londonNow, weekdayOf } from "@/lib/hours";
 import { getMenu } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { breadcrumbJsonLd, faqJsonLd, menuJsonLd } from "@/lib/seo";
 import type { MenuGroup } from "@/lib/types";
+
+function isLunchPriority(at: Date = new Date()): boolean {
+  const now = londonNow(at);
+  const day = weekdayOf(now.date);
+  const lunchDays = new Set([2, 3, 4, 5, 6]);
+  return lunchDays.has(day) && now.minutes >= 12 * 60 && now.minutes < 15 * 60;
+}
+function sortMenuForDisplay<T extends { name: string; sortOrder: number; id: number }>(cats: T[], isPriority: boolean): T[] {
+  if (isPriority) return [...cats].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  const lunch = cats.filter((c) => /express lunch|set lunch/i.test(c.name));
+  const others = cats.filter((c) => !/express lunch|set lunch/i.test(c.name)).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  return [...others, ...lunch];
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
@@ -114,7 +128,8 @@ const MENU_FAQS = [
 ];
 
 export default async function MenuPage() {
-  const menu = await getMenu();
+  const menuRaw = await getMenu();
+  const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
 
   return (
     <>

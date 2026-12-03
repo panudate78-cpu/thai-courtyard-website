@@ -31,6 +31,17 @@ function isSetLunchOrderWindowOpen(at: Date = new Date()): boolean {
   const day = weekdayOf(now.date);
   return SET_LUNCH_DAYS.has(day) && now.minutes >= SET_LUNCH_ORDER_OPEN && now.minutes < SET_LUNCH_CLOSE;
 }
+function isLunchDisplayPriority(at: Date = new Date()): boolean {
+  const now = londonNow(at);
+  const day = weekdayOf(now.date);
+  return SET_LUNCH_DAYS.has(day) && now.minutes >= SET_LUNCH_OPEN && now.minutes < SET_LUNCH_CLOSE;
+}
+function sortCategoriesByLunchWindow(cats: MenuCategory[], isPriority: boolean): MenuCategory[] {
+  if (isPriority) return [...cats].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  const lunch = cats.filter(isSetLunchCategory);
+  const others = cats.filter((c) => !isSetLunchCategory(c)).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  return [...others, ...lunch];
+}
 function isSetLunchServiceTime(slot: { date: string; time: string } | null, nowDate: string = londonNow().date): boolean {
   if (!slot || !slot.date || !slot.time) return false;
   const mins = toMinutes(slot.time);
@@ -94,7 +105,11 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
 
   const [basket, setBasket] = useState<BasketLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<number>(() => categories[0]?.id ?? 0);
+  const [activeCategory, setActiveCategory] = useState<number>(() => {
+    const isPri = isLunchDisplayPriority();
+    const sorted = sortCategoriesByLunchWindow(categories, isPri);
+    return sorted[0]?.id ?? categories[0]?.id ?? 0;
+  });
   const [veggieOnly, setVeggieOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [dialogItem, setDialogItem] = useState<MenuItem | null>(() => {
@@ -108,6 +123,8 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const [nowTick, setNowTick] = useState(() => londonNow().minutes);
   // Computed Set Lunch window (reacts to nowTick every 30s)
   const setLunchWindowOpen = useMemo(() => isSetLunchOrderWindowOpen(), [nowTick]);
+  const isLunchPriority = useMemo(() => isLunchDisplayPriority(), [nowTick]);
+  const displayCategories = useMemo(() => sortCategoriesByLunchWindow(categories, isLunchPriority), [categories, isLunchPriority]);
   const [slot, setSlot] = useState<Slot>(() => ({ date: initialDays[0]?.date ?? "", time: initialDays[0]?.times[0] ?? "" }));
   const [details, setDetails] = useState<CheckoutDetails>(EMPTY_DETAILS);
   const [submitting, setSubmitting] = useState(false);
@@ -132,8 +149,24 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   // Keep selected category valid if menu changes; default to first category (no "All" view).
   useEffect(() => {
     if (!categories.length) return;
-    if (!categories.some((c) => c.id === activeCategory)) setActiveCategory(categories[0].id);
-  }, [categories, activeCategory]);
+    if (!categories.some((c) => c.id === activeCategory)) {
+      // Pick first of current display order (Express Lunch first only during lunch window)
+      setActiveCategory(displayCategories[0]?.id ?? categories[0].id);
+    }
+  }, [categories, activeCategory, displayCategories]);
+
+  // When lunch window ends and Express Lunch is still selected, keep it browsable
+  // (user can stay), but new visitors after 15:00 will start on Starters due to initial sort.
+  // No auto-switch needed — uncomment below to force switch at 15:00:
+  // useEffect(() => {
+  //   if (!setLunchWindowOpen && activeCategory && displayCategories.length) {
+  //     const cat = categories.find((c) => c.id === activeCategory);
+  //     if (cat && isSetLunchCategory(cat)) {
+  //       const firstNonLunch = displayCategories.find((c) => !isSetLunchCategory(c));
+  //       if (firstNonLunch) setActiveCategory(firstNonLunch.id);
+  //     }
+  //   }
+  // }, [setLunchWindowOpen]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -260,7 +293,8 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
   const q = query.trim().toLowerCase();
   // Without the "All dishes" tab the left pane is one category at a time; when searching,
   // show matches across all categories so search still feels global.
-  const baseCategories = q ? categories : categories.filter((c) => c.id === activeCategory);
+  // After 15:00 Express Lunch moves to end (not first), back to first at 12:00 next lunch day
+  const baseCategories = q ? displayCategories : displayCategories.filter((c) => c.id === activeCategory);
   const visibleCategories = baseCategories
     .map((c) => ({
       ...c,
@@ -394,7 +428,7 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
             />
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-            {categories.map((c) => (
+            {displayCategories.map((c) => (
               <button
                 key={c.id}
                 type="button"
