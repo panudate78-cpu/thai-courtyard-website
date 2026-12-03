@@ -112,30 +112,56 @@ function buildTicketHtml(order: OrderView): string {
   );
 }
 
-function tryRawBTPrint(html: string): boolean {
+function buildTicketText(order: OrderView): string {
+  const placed = londonDateTime(order.createdAt);
+  const line = "------------------------------";
+  const lines: string[] = [];
+  lines.push("      THAI COURTYARD");
+  lines.push(`   COLLECTION ORDER #${order.number}`);
+  lines.push(line);
+  lines.push(`Collect: ${formatDateLong(order.collectionDate)} at ${order.collectionTime}`);
+  lines.push(`Name: ${order.customerName}`);
+  lines.push(`Tel: ${order.phone}`);
+  if (order.email) lines.push(`Email: ${order.email}`);
+  lines.push(line);
+  for (const i of order.items) {
+    lines.push(`${i.quantity} x ${i.name}`);
+    if (i.options.length) lines.push(`  ${i.options.map((o) => o.choice).join(" / ")}`);
+  }
+  lines.push(line);
+  lines.push(`TOTAL - PAY ON COLLECTION  ${formatPrice(order.subtotalPence)}`);
+  lines.push(line);
+  if (order.instructions) lines.push(`NOTES: ${order.instructions}`);
+  if (order.instructions) lines.push(line);
+  lines.push(`Placed ${placed.time} on ${formatDateLong(placed.date)}`);
+  lines.push("");
+  lines.push("");
+  lines.push("");
+  return lines.join("\n");
+}
+
+function tryRawBTPrint(orderOrHtml: OrderView | string): boolean {
   // RawBT shares the same thermal that SumUp uses — no fight, it queues.
-  // Use intent so it works from Chrome PWA (window.open is blocked there).
-  // RawBT docs: intent with S.html or S.text
-  if (typeof navigator === "undefined") return false;
+  // Correct format per https://rawbt.ru/start.html : intent:TEXT#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end
+  // TEXT must be encodeURIComponent, not HTML — thermal prints plain text (ESC/POS), HTML would print tags.
+  // We use plain text ticket (below) for RawBT; HTML is only for browser fallback.
+  if (typeof navigator === "undefined" || typeof window === "undefined") return false;
   const isAndroid = /Android/i.test(navigator.userAgent);
   if (!isAndroid) return false;
   try {
-    // Prefer html via base64 to avoid URL length issues; RawBT handles base64 html
-    // Fallback to simple intent with text if base64 not supported
-    const encoded = encodeURIComponent(html);
-    // This intent is caught by RawBT if installed; otherwise Chrome shows error page which we ignore
-    // We also set a timeout to fallback to window.print if RawBT not there
-    const intentUrl = `intent:${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;action=android.intent.action.SEND;type=text/html;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
-    // Use hidden iframe to avoid navigating away from admin
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    iframe.src = intentUrl;
-    document.body.appendChild(iframe);
-    setTimeout(() => {
-      try { document.body.removeChild(iframe); } catch {}
-    }, 1500);
+    const text = typeof orderOrHtml === "string" ? orderOrHtml : buildTicketText(orderOrHtml);
+    // Use plain text — shorter, reliable, no HTML tags on receipt
+    const encoded = encodeURIComponent(text);
+    // Simple, correct RawBT intent — no action/type/fallback (those break handling)
+    const intentUrl = `intent:${encoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end`;
+    // rawbt.ru docs use window.location.href — iframe is often blocked for intents
+    // Using location.href navigates to RawBT; Chrome will return after print.
+    // We log for debugging (admin can see in console if RawBT not installed)
+    console.info("[print] RawBT intent", intentUrl.slice(0, 120) + "...");
+    window.location.href = intentUrl;
     return true;
-  } catch {
+  } catch (e) {
+    console.warn("[print] RawBT failed", e);
     return false;
   }
 }
@@ -166,28 +192,26 @@ function printViaIframe(html: string): void {
 }
 
 function printTicket(order: OrderView): void {
-  const html = buildTicketHtml(order);
-  // On Android + RawBT (shared with SumUp) — use RawBT intent queue (auto, no popup)
-  if (tryRawBTPrint(html)) {
-    // Also trigger iframe after short delay as fallback if RawBT not installed
-    // If RawBT handled, user will be in RawBT briefly then back; iframe won't hurt
-    setTimeout(() => {
-      // Only fallback if page still visible and RawBT didn't take over
-      // We can't detect, so just do window.open fallback if RawBT failed to capture
-      // Check if document still focused
-      if (document.hasFocus()) {
-        const w = window.open("", "_blank", "width=420,height=720");
-        if (w) {
-          w.document.write(html);
-          w.document.close();
-        } else {
-          printViaIframe(html);
-        }
-      }
-    }, 900);
+  // On Android with RawBT installed (shared with SumUp) — queue plain text to thermal.
+  // Do NOT also open window.print — that is what caused "same print screen" both at home and restaurant.
+  if (tryRawBTPrint(order)) {
     return;
   }
-  // Desktop / non-Android or RawBT not available — PWA-safe: try window.open, else iframe
+  // Desktop / iPhone / no RawBT — fall back to browser print preview (HTML ticket)
+  const html = buildTicketHtml(order);
+  // PWA-safe: try window.open, else hidden iframe
+  const w = window.open("", "_blank", "width=420,height=720");
+  if (w) {
+    w.document.write(html);
+    w.document.close();
+  } else {
+    printViaIframe(html);
+  }
+}
+
+// For testing from non-Android ("from here"), force browser print even on Android
+function printTicketViaBrowser(order: OrderView): void {
+  const html = buildTicketHtml(order);
   const w = window.open("", "_blank", "width=420,height=720");
   if (w) {
     w.document.write(html);
@@ -664,8 +688,11 @@ localStorage.setItem("soundOn", String(next));
                       <RefreshCw aria-hidden="true" /> Reopen
                     </button>
                   ) : null}
-                  <button type="button" className="adm-btn" onClick={() => printTicket(o)} aria-label={`Print order ${o.number}`}>
+                  <button type="button" className="adm-btn" onClick={() => printTicket(o)} aria-label={`Print order ${o.number} via RawBT`} title="Print via RawBT (thermal, shares SumUp printer)">
                     <Printer aria-hidden="true" />
+                  </button>
+                  <button type="button" className="adm-btn" onClick={() => printTicketViaBrowser(o)} aria-label={`Browser print order ${o.number}`} title="Browser print preview (for testing from home)">
+                    <span className="text-xs">🖨️</span>
                   </button>
                   {isActive ? (
                     <button
