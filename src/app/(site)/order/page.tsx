@@ -4,9 +4,10 @@ import { OrderApp } from "@/components/order/OrderApp";
 import { DeliverooButton, JsonLd } from "@/components/ui";
 import { FaqSection } from "@/components/site/SeoSections";
 import { getCollectionDays, londonNow, weekdayOf } from "@/lib/hours";
-import { getMenu } from "@/lib/menu";
+import { getMenu, getMenuCached } from "@/lib/menu";
+import { getSettingsSafe } from "@/lib/settings";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
-import { getSettings, toSlotConfig } from "@/lib/settings";
+import { toSlotConfig } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 function isLunchPriority(at: Date = new Date()): boolean {
@@ -68,7 +69,8 @@ const ORDER_FAQS = [
 
 export default async function OrderPage({ searchParams }: { searchParams: Promise<{ item?: string | string[] }> }) {
   const params = await searchParams;
-  const [menuRaw, settings] = await Promise.all([getMenu(), getSettings()]);
+  // getMenuCached is unstable_cache 60s — avoids DB hit on every /order hit (order is dynamic due to searchParams)
+  const [menuRaw, settings] = await Promise.all([(getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>), getSettingsSafe()]);
   const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
   const slotConfig = toSlotConfig(settings);
   const itemParam = Array.isArray(params.item) ? params.item[0] : params.item;

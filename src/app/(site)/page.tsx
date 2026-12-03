@@ -19,7 +19,7 @@ import { AreasServed, FaqSection, LocalTrustStrip, ReviewFunnel } from "@/compon
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { formatPrice } from "@/lib/format";
 import { IMG, type SiteImage } from "@/lib/image-manifest";
-import { getMenu } from "@/lib/menu";
+import { getMenu, getMenuCached } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { faqJsonLd, offersJsonLd } from "@/lib/seo";
 import { getSettingsSafe } from "@/lib/settings";
@@ -89,7 +89,7 @@ const VALUES = [
 
 export default async function HomePage() {
   const [menu, settings, offers] = await Promise.all([
-    getMenu().catch((): MenuCategory[] => []),
+    (getMenuCached ? getMenuCached() : getMenu()).catch((): MenuCategory[] => []),
     getSettingsSafe(),
     getActiveOffers().catch(() => []),
   ]);
