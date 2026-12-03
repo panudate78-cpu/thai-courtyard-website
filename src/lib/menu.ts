@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { asc } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
@@ -82,3 +83,10 @@ export async function getMenu(options: { includeHidden?: boolean } = {}): Promis
   }
   return result;
 }
+
+// Cached wrapper for ISR pages (homepage, menu, order) — 60s, avoids DB hit on every request
+export const getMenuCached = unstable_cache(
+  async (includeHidden = false) => getMenu({ includeHidden }),
+  ["menu-cached"],
+  { revalidate: 60, tags: ["menu"] }
+);

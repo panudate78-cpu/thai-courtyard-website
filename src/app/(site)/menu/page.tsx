@@ -8,7 +8,7 @@ import { FaqSection } from "@/components/site/SeoSections";
 import { formatPrice } from "@/lib/format";
 import { IMG, type SiteImage } from "@/lib/image-manifest";
 import { londonNow, weekdayOf } from "@/lib/hours";
-import { getMenu } from "@/lib/menu";
+import { getMenu, getMenuCached } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { breadcrumbJsonLd, faqJsonLd, menuJsonLd } from "@/lib/seo";
 
@@ -130,7 +130,7 @@ const MENU_FAQS = [
 ];
 
 export default async function MenuPage() {
-  const menuRaw = await getMenu().catch(() => [] as Awaited<ReturnType<typeof getMenu>>);
+  const menuRaw = await (getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>);
   const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
 
   return (

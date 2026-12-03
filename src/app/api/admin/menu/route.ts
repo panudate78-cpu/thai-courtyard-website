@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
 import { menuCategories, menuItems, optionChoices, optionGroups } from "@/db/schema";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { adminGuard } from "@/lib/auth";
 import { isAllergenKey } from "@/lib/allergens";
 import { isDietaryKey } from "@/lib/dietary";
@@ -78,7 +79,10 @@ const schema = z.discriminatedUnion("action", [
   }),
 ]);
 
-const ok = () => Response.json({ ok: true });
+const ok = () => {
+  try { (revalidateTag as any)("menu"); revalidatePath("/"); revalidatePath("/menu"); revalidatePath("/order"); } catch {}
+  return Response.json({ ok: true });
+}
 
 function swapped(ids: number[], target: number, dir: "up" | "down") {
   const i = ids.indexOf(target);
@@ -113,6 +117,7 @@ export async function POST(req: Request) {
             sortOrder: existing.length,
           })
           .returning({ id: menuCategories.id });
+        try { (revalidateTag as any)("menu"); revalidatePath("/"); revalidatePath("/menu"); revalidatePath("/order"); } catch {};
         return Response.json({ ok: true, id: row.id });
       }
       case "updateCategory": {
@@ -163,6 +168,7 @@ export async function POST(req: Request) {
             sortOrder: siblings.length,
           })
           .returning({ id: menuItems.id });
+        try { (revalidateTag as any)("menu"); revalidatePath("/"); revalidatePath("/menu"); revalidatePath("/order"); } catch {};
         return Response.json({ ok: true, id: row.id });
       }
       case "updateItem": {
@@ -276,6 +282,7 @@ export async function POST(req: Request) {
           .set({ available: input.available })
           .where(and(inArray(optionChoices.groupId, proteinGroupIds), sql`lower(trim(${optionChoices.name})) = ${target}`))
           .returning({ id: optionChoices.id });
+        try { (revalidateTag as any)("menu"); revalidatePath("/"); revalidatePath("/menu"); revalidatePath("/order"); } catch {};
         return Response.json({ ok: true, updated: rows.length });
       }
     }
