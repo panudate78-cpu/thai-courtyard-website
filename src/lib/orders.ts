@@ -157,7 +157,19 @@ export async function createOrder(input: OrderInput): Promise<{ order: OrderView
       const notClosed = !cfg.closedDates.includes(d);
       const hours = hoursFor(d);
       const mins = timeOk ? toMinutes(t) : -1;
-      const withinHours = !!hours && mins >= toMinutes(hours.open) && mins < toMinutes(hours.close);
+      // withinHours: normally < close (21:00), but allow up to 90 mins after close for today's orders placed before close (30-min lead near 9pm)
+      let withinHours = false;
+      if (hours) {
+        const openMin = toMinutes(hours.open);
+        const closeMin = toMinutes(hours.close);
+        let maxMin = closeMin;
+        if (d === nowLondon.date && nowLondon.minutes < closeMin) {
+          // Owner: take orders until 21:00, collection 30 min after still ok
+          maxMin = closeMin + 90;
+        }
+        withinHours = mins >= openMin && mins < maxMin;
+        // Handle overflow past midnight for maxMin > 1440 (e.g. 21:00+90=22:30) — mins will be < 1440 anyway
+      }
       const notPast = d > nowLondon.date || (d === nowLondon.date && mins >= nowLondon.minutes - 10);
       const withinWindow = dateOk && d >= nowLondon.date && d <= addDays(nowLondon.date, Math.max(1, cfg.maxDaysAhead) - 1);
       if (!(timeOk && dateOk && notClosed && withinHours && notPast && withinWindow)) {
