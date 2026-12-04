@@ -19,7 +19,7 @@ import {
   type MailResult,
 } from "./email";
 import { orderNumber } from "./format";
-import { isValidCollectionSlot, londonNow } from "./hours";
+import { addDays, hoursFor, isValidCollectionSlot, isValidDateString, londonNow, toMinutes } from "./hours";
 import { getMenu } from "./menu";
 import { getSettings, toSlotConfig } from "./settings";
 import { ORDER_STATUSES, type MenuItem, type OrderOption, type OrderStatus, type OrderView, type Settings } from "./types";
@@ -143,8 +143,27 @@ export async function createOrder(input: OrderInput): Promise<{ order: OrderView
   if (!settings.orderingEnabled) {
     throw new OrderError(settings.pausedMessage || "Online ordering is currently paused. Please call us to place your order.", 409);
   }
-  if (!isValidCollectionSlot(input.collectionDate, input.collectionTime, toSlotConfig(settings))) {
-    throw new OrderError("Sorry, that collection time is no longer available. Please choose another time.");
+  {
+    const cfg = toSlotConfig(settings);
+    const nowLondon = londonNow();
+    const strictOk = isValidCollectionSlot(input.collectionDate, input.collectionTime, cfg);
+    if (!strictOk) {
+      // Slots are not critical per owner — allow any collection within opening hours until 21:00
+      // Permissive check: date within range, not closed, weekday open, time < close (21:00)
+      const t = input.collectionTime;
+      const d = input.collectionDate;
+      const timeOk = /^\d{2}:\d{2}$/.test(t);
+      const dateOk = isValidDateString(d);
+      const notClosed = !cfg.closedDates.includes(d);
+      const hours = hoursFor(d);
+      const mins = timeOk ? toMinutes(t) : -1;
+      const withinHours = !!hours && mins >= toMinutes(hours.open) && mins < toMinutes(hours.close);
+      const notPast = d > nowLondon.date || (d === nowLondon.date && mins >= nowLondon.minutes - 10);
+      const withinWindow = dateOk && d >= nowLondon.date && d <= addDays(nowLondon.date, Math.max(1, cfg.maxDaysAhead) - 1);
+      if (!(timeOk && dateOk && notClosed && withinHours && notPast && withinWindow)) {
+        throw new OrderError("Sorry, that collection time is no longer available. Please choose another time.");
+      }
+    }
   }
 const existingCustomer = await findCustomerByPhone(
   normalisePhone(input.phone)

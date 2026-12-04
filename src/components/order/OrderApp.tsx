@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Clock, Leaf, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { AllergenBadges, DietaryBadges } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
-import { getCollectionDays, londonNow, toMinutes, weekdayOf, type SlotConfig, type SlotDay } from "@/lib/hours";
+import { fromMinutes, getCollectionDays, londonNow, toMinutes, weekdayOf, type SlotConfig, type SlotDay } from "@/lib/hours";
 import { hasPriceRange, requiredChoiceHint, startingPrice } from "@/lib/menu-utils";
 import { SITE } from "@/lib/site";
 import type { MenuCategory, MenuItem } from "@/lib/types";
@@ -338,17 +338,29 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
       setError("Your basket is empty — add a dish to get started.");
       return;
     }
+    // Collection slots are not critical per owner — allow orders until 21:00 even if no slot picked (e.g. close to 9pm)
+    // If no slot selected (e.g. days empty near close), default to next available or now+lead
+    let effectiveSlot = slot;
     if (!slot.date || !slot.time) {
-      setError("Please choose a collection time.");
-      return;
+      if (days.length && days[0]?.times[0]) {
+        effectiveSlot = { date: days[0].date, time: days[0].times[0] };
+        // Update UI to reflect auto-picked slot
+        setSlot(effectiveSlot);
+      } else {
+        // No slots at all (e.g. after 21:00 lead prevents today, and tomorrow closed Sun/Mon) — use now as collection
+        const now = londonNow();
+        effectiveSlot = { date: now.date, time: fromMinutes(now.minutes) };
+      }
     }
+    // Use effectiveSlot for rest of submission
+    const submitSlot = effectiveSlot;
     const hasSetLunch = basket.some(l => {
       const item = itemsById.get(l.itemId);
       if (!item) return false;
       const cat = categories.find(c => c.id === item.categoryId);
       return cat ? isSetLunchCategory(cat) : false;
     });
-    if (hasSetLunch && !isSetLunchServiceTime(slot)) {
+    if (hasSetLunch && !isSetLunchServiceTime(submitSlot)) {
       setError("Set Lunch is only for collection between 12:00 and 15:00 (Tue–Sat). Please choose a lunchtime slot or remove Set Lunch items.");
       return;
     }
@@ -359,8 +371,8 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: basket.map((l) => ({ itemId: l.itemId, quantity: l.quantity, choiceIds: l.options.map((o) => o.choiceId) })),
-          collectionDate: slot.date,
-          collectionTime: slot.time,
+          collectionDate: submitSlot.date,
+          collectionTime: submitSlot.time,
           name: details.name,
           phone: details.phone,
           email: details.email,

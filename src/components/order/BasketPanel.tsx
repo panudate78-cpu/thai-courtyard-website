@@ -170,8 +170,8 @@ export function BasketPanel(props: Props) {
 
         {days.length === 0 ? (
           <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            <p className="font-semibold">No collection slots available right now</p>
-            <p className="mt-1 text-amber-700">Please try again in a few minutes or call us on {SITE.phoneDisplay} to order by phone.</p>
+            <p className="font-semibold">We&apos;ll prepare your order ASAP</p>
+            <p className="mt-1 text-amber-700">No time slots to show (we take collection orders until 21:00). Your order will be ready in ~30 minutes — we&apos;ll call if there&apos;s a delay. You can still place your order now.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
@@ -309,7 +309,7 @@ export function BasketPanel(props: Props) {
 
         <button
           type="submit"
-          disabled={submitting || basket.length === 0 || !orderingEnabled || days.length === 0}
+          disabled={submitting || basket.length === 0 || !orderingEnabled}
           className="btn btn-gold w-full py-4 text-base"
         >
           {submitting ? (
