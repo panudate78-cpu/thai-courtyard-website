@@ -52,10 +52,11 @@ export function LogoVideo({
       height={height}
       className={className}
       aria-hidden="true"
+      style={{ background: "transparent" }}
     >
-      {/* MP4 first — smallest (122KB @400w), then WebM fallback */}
+      {/* Transparent VP9 (alpha) first — matches any background, then charcoal MP4 fallback */}
+      <source src="/images/logo-video-alpha.webm" type='video/webm; codecs="vp9"' />
       <source src="/images/logo-video.mp4" type="video/mp4" />
-      <source src="/images/logo-video.webm" type="video/webm" />
       {/* Fallback for browsers without <video> */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
