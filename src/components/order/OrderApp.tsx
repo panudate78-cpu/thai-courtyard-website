@@ -347,9 +347,19 @@ export function OrderApp({ categories, initialDays, slotConfig, orderingEnabled,
         // Update UI to reflect auto-picked slot
         setSlot(effectiveSlot);
       } else {
-        // No slots at all (e.g. after 21:00 lead prevents today, and tomorrow closed Sun/Mon) — use now as collection
+        // No slots at all (e.g. lead pushes today beyond 21:00, and tomorrow closed Sun/Mon) — use now + lead (30 min default) rounded to interval
         const now = londonNow();
-        effectiveSlot = { date: now.date, time: fromMinutes(now.minutes) };
+        const lead = slotConfig.leadTimeMinutes ?? 30;
+        const interval = Math.min(60, Math.max(5, slotConfig.slotIntervalMinutes ?? 15));
+        let mins = now.minutes + lead;
+        mins = Math.ceil(mins / interval) * interval;
+        // Keep same date even if slightly past close (orders allowed until 21:00, collection may be 30 min after)
+        effectiveSlot = { date: now.date, time: fromMinutes(mins % (24 * 60)) };
+        // Handle overflow past midnight (unlikely with 30 min before 21:00)
+        if (mins >= 24 * 60) {
+          const nextDate = (() => { const d = new Date(now.date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0,10); })();
+          effectiveSlot = { date: nextDate, time: fromMinutes(mins - 24 * 60) };
+        }
       }
     }
     // Use effectiveSlot for rest of submission
