@@ -7,7 +7,7 @@ import { FaqSection } from "@/components/site/SeoSections";
 import { londonNow } from "@/lib/hours";
 import { IMG } from "@/lib/image-manifest";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
-import { getSettingsSafe } from "@/lib/settings";
+import { getSettingsCachedSafe } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,7 +52,7 @@ const BOOK_FAQS = [
 ];
 
 export default async function BookPage() {
-  const settings = await getSettingsSafe();
+  const settings = await getSettingsCachedSafe();
   const today = londonNow().date;
 
   return (

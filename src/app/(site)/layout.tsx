@@ -4,12 +4,12 @@ import { Header, MobileActionBar } from "@/components/site/Header";
 import { VisitTracker } from "@/components/site/VisitTracker";
 import { JsonLd } from "@/components/ui";
 import { organizationJsonLd, restaurantJsonLd, websiteJsonLd } from "@/lib/seo";
-import { getSettingsSafe } from "@/lib/settings";
+import { getSettingsCachedSafe } from "@/lib/settings";
 
 
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const settings = await getSettingsSafe();
+  const settings = await getSettingsCachedSafe();
   return (
     <>
       <a

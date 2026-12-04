@@ -22,7 +22,7 @@ import { IMG, type SiteImage } from "@/lib/image-manifest";
 import { getMenu, getMenuCached } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { faqJsonLd, offersJsonLd } from "@/lib/seo";
-import { getSettingsSafe } from "@/lib/settings";
+import { getSettingsCachedSafe } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 import type { MenuCategory } from "@/lib/types";
 import { getActiveOffers } from "@/lib/offers";
@@ -90,7 +90,7 @@ const VALUES = [
 export default async function HomePage() {
   const [menu, settings, offers] = await Promise.all([
     (getMenuCached ? getMenuCached() : getMenu()).catch((): MenuCategory[] => []),
-    getSettingsSafe(),
+    getSettingsCachedSafe(),
     getActiveOffers().catch(() => []),
   ]);
   const featured = menu
