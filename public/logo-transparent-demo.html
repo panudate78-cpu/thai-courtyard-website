@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thai Courtyard — Transparent Logo on Black</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#ddd}
+  h1{color:#E9C77F;text-align:center;font-size:16px;letter-spacing:.18em;text-transform:uppercase;margin:32px 0 8px}
+  .sub{color:#999;text-align:center;font-size:13px;margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1100px;margin:0 auto;padding:0 20px}
+  .card{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+  .card h3{margin:0;padding:10px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#aaa;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.06)}
+  .stage{height:280px;display:grid;place-items:center;position:relative}
+  .black{background:#000}
+  .white{background:#fff}
+  .teal{background:#4C6B74}
+  .check{background: repeating-conic-gradient(#222 0% 25%, #333 0% 50%) 0 0 / 20px 20px}
+  .stage img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 12px rgba(0,0,0,.5))}
+  .meta{padding:10px 14px;font-size:12px;color:#999;line-height:1.5;background:#1a1a1a}
+  .meta a{color:#E9C77F}
+  .glow-wrap{position:relative;width:82%;height:82%}
+  .glow-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+  .shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,0) 40%,rgba(255,230,160,.95) 50%,rgba(255,255,255,0) 60%,transparent 70%);background-size:200% 100%;background-position:-100% 0;mix-blend-mode:screen;animation:sweep 2.8s ease-in-out infinite;pointer-events:none}
+  @keyframes sweep{0%{background-position:-100% 0;opacity:0}15%{opacity:1}55%{opacity:1}75%{opacity:0}100%{background-position:100% 0;opacity:0}}
+  .controls{text-align:center;margin:28px}
+  .btn{appearance:none;border:1px solid rgba(233,199,127,.5);background:transparent;color:#E9C77F;padding:8px 14px;border-radius:999px;font-size:13px;margin:4px;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.fill{background:#C9A14A;color:#111;border-color:#C9A14A;font-weight:600}
+</style>
+</head><body>
+<h1>Thai Courtyard — Transparent logo fix</h1>
+<p class="sub">Original had a teal background baked in (halo on black). New file is fully transparent — perfect for black video background.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>Before — original on black ❌ halo</h3>
+    <div class="stage black"><img src="/images/logo-emblem.png" alt="original"></div>
+    <div class="meta">File: <code>logo-emblem.png</code> (61KB, 640×427) — corners have alpha 0 but edges are blended to #4C6B74, so you get a grey fringe on black.</div>
+  </div>
+  <div class="card">
+    <h3>After — transparent on black ✅</h3>
+    <div class="stage black"><img src="/images/logo-emblem-transparent.png" alt="transparent"></div>
+    <div class="meta">File: <code>logo-emblem-transparent.png</code> (1024×1024, 643KB, fully decontaminated edges). Also <code>-512</code> / <code>-360</code> / <code>-192</code> + <code>-tight.png</code></div>
+  </div>
+  <div class="card">
+    <h3>Checker — proof it's transparent</h3>
+    <div class="stage check"><img src="/images/logo-emblem-transparent.png" alt="checker"></div>
+    <div class="meta">Checker shows no box — true alpha. Use this one as input to your video/GIF tool.</div>
+  </div>
+  <div class="card">
+    <h3>Glow left→right on black (for video)</h3>
+    <div class="stage black"><div class="glow-wrap"><img src="/images/logo-emblem-transparent.png" alt="glow"><div class="shine"></div></div></div>
+    <div class="meta">CSS shimmer (same sweep for your .gif). Export at 1080×1080, 3s loop, transparent background.</div>
+  </div>
+</div>
+
+<div class="controls">
+  <a class="btn fill" href="/images/logo-emblem-transparent.png" download>⬇ Download 1024 transparent</a>
+  <a class="btn" href="/images/logo-emblem-transparent-512.png" download>512</a>
+  <a class="btn" href="/images/logo-emblem-tight.png" download>Tight (header)</a>
+  <a class="btn" href="/logo-glow-demo.html">Open glow demo</a>
+</div>
+
+<p class="sub" style="max-width:700px;margin:20px auto;color:#777">Tip for your separate project: upload <code>logo-emblem-transparent.png</code> (not the old one) and use the prompt I gave you — say “transparent background, no halo, keep on black”. For the website header, swap in <code>logo-emblem-tight.png</code> if you want it on a black nav.</p>
+</body></html>
