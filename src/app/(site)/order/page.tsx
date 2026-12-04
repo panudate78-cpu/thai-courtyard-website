@@ -3,7 +3,7 @@ import { Banknote, Clock, MapPin } from "lucide-react";
 import { OrderApp } from "@/components/order/OrderApp";
 import { DeliverooButton, JsonLd } from "@/components/ui";
 import { FaqSection } from "@/components/site/SeoSections";
-import { getCollectionDays, londonNow, weekdayOf } from "@/lib/hours";
+import { londonNow, weekdayOf } from "@/lib/hours";
 import { getMenu, getMenuCached } from "@/lib/menu";
 import { getSettingsSafe } from "@/lib/settings";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
@@ -60,8 +60,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const ORDER_FAQS = [
-  { question: "How does collection ordering work?", answer: "Browse the menu, add dishes to your basket, choose a collection date and time, and place your order. We'll have it freshly cooked for that time. Pay in the restaurant when you collect — cash or card. You'll get a confirmation and order number on screen." },
-  { question: "How quickly can I collect?", answer: "Orders are normally ready from ~20 minutes (see the lead time at the top of the order page). During busy periods it may be slightly longer — your chosen slot is confirmed at checkout." },
+  { question: "How does collection ordering work?", answer: "Browse the menu, add dishes to your basket and place your order — we’ll have it ready in about 30 minutes (minimum). We'll have it freshly cooked for that time. Pay in the restaurant when you collect — cash or card. You'll get a confirmation and order number on screen." },
+  { question: "How quickly can I collect?", answer: "Orders are normally ready in about 30 minutes (minimum). During busy periods it may be a little longer — we’ll call you if we need more time, and we’ll mark it ready for collection when it’s done." },
   { question: "Do you offer delivery?", answer: "Yes — for home delivery, order via Deliveroo. Our collection service is for picking up from the restaurant at 105 Walton Road, KT8 0DR." },
   { question: "What if I have allergies or dietary needs?", answer: "Add a note at checkout and tell our team when you collect. Menu badges (V, VG, GF etc.) are a guide only; we handle allergens in the kitchen and can't guarantee any dish is completely allergen-free, but we'll always advise." },
   { question: "Where do I collect from?", answer: "Thai Courtyard, 105 Walton Road, East Molesey KT8 0DR — near Hampton Court Palace. Free on-street parking nearby; Hampton Court Station is about 1 mile away." },
@@ -115,7 +115,6 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       </section>
       <OrderApp
         categories={menu}
-        initialDays={getCollectionDays(slotConfig)}
         slotConfig={slotConfig}
         orderingEnabled={settings.orderingEnabled}
         pausedMessage={settings.pausedMessage}

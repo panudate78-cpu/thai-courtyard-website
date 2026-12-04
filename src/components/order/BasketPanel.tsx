@@ -4,12 +4,11 @@ import { useId, type FormEvent } from "react";
 import { Clock, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { PaymentNotice } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
-import type { SlotDay } from "@/lib/hours";
 import { SITE } from "@/lib/site";
 import { isRestaurantOpenNow } from "@/lib/opening-hours";
+import { fromMinutes, londonNow } from "@/lib/hours";
 import type { BasketLine } from "./basket";
 export type CheckoutDetails = { name: string; phone: string; email: string; instructions: string; company: string };
-export type Slot = { date: string; time: string };
 
 type Props = {
   idPrefix: string;
@@ -19,9 +18,7 @@ type Props = {
   count: number;
   onQuantity: (key: string, quantity: number) => void;
   onRemove: (key: string) => void;
-  days: SlotDay[];
-  slot: Slot;
-  onSlot: (slot: Slot) => void;
+  leadTimeMinutes: number;
   details: CheckoutDetails;
   onDetails: (patch: Partial<CheckoutDetails>) => void;
   orderingEnabled: boolean;
@@ -41,9 +38,7 @@ export function BasketPanel(props: Props) {
     count,
     onQuantity,
     onRemove,
-    days,
-    slot,
-    onSlot,
+    leadTimeMinutes,
     details,
     onDetails,
     orderingEnabled,
@@ -54,7 +49,11 @@ export function BasketPanel(props: Props) {
   } = props;
   const uid = useId();
   const fieldId = (name: string) => `${idPrefix}-${uid}-${name}`;
-  const selectedDay = days.find((d) => d.date === slot.date);
+  // Estimated collection time = now + lead (no slot picker)
+  const now = londonNow();
+  const estMins = now.minutes + (leadTimeMinutes ?? 30);
+  const estTime = fromMinutes(estMins % (24 * 60));
+  const estDateLabel = "Today";
 
   return (
     <div className="p-4 sm:p-4">
@@ -149,7 +148,7 @@ export function BasketPanel(props: Props) {
 ) : (
   <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-xs">
     <p className="font-semibold text-green-800">
-      🟢 Online Ordering Open
+      🟢 Online Ordering Open — Ready in ~{leadTimeMinutes} minutes
     </p>
 
     <p className="mt-2 text-green-700">
@@ -157,8 +156,7 @@ export function BasketPanel(props: Props) {
     </p>
 
     <p className="mt-2 text-green-700">
-      We aim to have collection orders ready within approximately 30 minutes.
-      If there is a significant delay, a member of our team will contact you using the telephone number provided.
+      Estimated collection: <strong>{estDateLabel} at {estTime}</strong> (~{leadTimeMinutes} minutes from now). We’ll call you on the number you provide if we need longer or can do it sooner — or you can mark ready in the app when it’s done.
     </p>
 
     <p className="mt-2 text-green-700">
@@ -168,53 +166,10 @@ export function BasketPanel(props: Props) {
 )}
         </fieldset>
 
-        {days.length === 0 ? (
-          <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            <p className="font-semibold">We&apos;ll prepare your order ASAP</p>
-            <p className="mt-1 text-amber-700">No time slots to show (we take collection orders until 21:00). Your order will be ready in ~30 minutes — we&apos;ll call if there&apos;s a delay. You can still place your order now.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor={fieldId("date")} className="label">
-                Collection date <span className="text-chili" aria-hidden="true">*</span>
-              </label>
-              <select
-                id={fieldId("date")}
-                value={slot.date}
-                onChange={(e) => {
-                  const newDate = e.target.value;
-                  const day = days.find((d) => d.date === newDate);
-                  onSlot({ date: newDate, time: day?.times[0] ?? "" });
-                }}
-                className="input"
-              >
-                {days.map((d) => (
-                  <option key={d.date} value={d.date}>
-                    {d.label} — {d.date}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor={fieldId("time")} className="label">
-                Collection time <span className="text-chili" aria-hidden="true">*</span>
-              </label>
-              <select
-                id={fieldId("time")}
-                value={slot.time}
-                onChange={(e) => onSlot({ ...slot, time: e.target.value })}
-                className="input"
-              >
-                {(selectedDay?.times ?? []).map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
+        <div className="rounded-xl border border-sand bg-cream-dark/30 p-3 text-sm text-charcoal/80">
+          <p className="font-semibold text-charcoal">Collection time</p>
+          <p className="mt-1 text-charcoal/60">No need to pick a slot — we’ll have it ready in about <strong>{leadTimeMinutes} minutes</strong> (minimum). If we need more or less time we’ll call you, and we’ll mark it ready for collection when it’s done.</p>
+        </div>
 
         <div>
           <label htmlFor={fieldId("name")} className="label">
