@@ -100,8 +100,8 @@ export function SettingsForm({ initial, provider, envRecipient }: Props) {
         </div>
       </Section>
 
-      <Section title="Collection times" description="Opening hours are Tuesday–Saturday 12:00–21:00. Collection slots are offered within these hours.">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <Section title="Collection times" description="Opening hours are Tuesday–Saturday 12:00–21:00. Orders are prepared in about 30 minutes (minimum) — no slot picker.">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="lead-time" className="adm-label">
               Minimum prep time
@@ -113,18 +113,7 @@ export function SettingsForm({ initial, provider, envRecipient }: Props) {
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label htmlFor="slot-interval" className="adm-label">
-              Slot interval
-            </label>
-            <select id="slot-interval" value={interval} onChange={(e) => setInterval(Number(e.target.value))} className="adm-input">
-              {[5, 10, 15, 20, 30].map((m) => (
-                <option key={m} value={m}>
-                  Every {m} minutes
-                </option>
-              ))}
-            </select>
+            <p className="mt-1 text-xs text-black/50">Customers see &quot;Ready in ~{leadTime} minutes&quot;. You can call them if you need longer or can do it sooner, and mark ready when it&apos;s done.</p>
           </div>
           <div>
             <label htmlFor="days-ahead" className="adm-label">
@@ -139,6 +128,8 @@ export function SettingsForm({ initial, provider, envRecipient }: Props) {
             </select>
           </div>
         </div>
+        {/* Slot interval not used — collection is always ~30 min, no picker */}
+        <input type="hidden" value={interval} readOnly />
       </Section>
 
       <Section title="Holiday closures" description="Dates when the restaurant is closed. No collection slots or online bookings are offered on these days.">
