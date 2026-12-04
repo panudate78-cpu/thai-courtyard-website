@@ -8,7 +8,7 @@ import type { Settings } from "./types";
 export const DEFAULT_SETTINGS: Settings = {
   orderingEnabled: true,
   pausedMessage: null,
-  leadTimeMinutes: 20,
+  leadTimeMinutes: 30,
   slotIntervalMinutes: 15,
   maxDaysAhead: 7,
   closedDates: [],
