@@ -5,7 +5,7 @@ import { DeliverooButton, JsonLd } from "@/components/ui";
 import { FaqSection } from "@/components/site/SeoSections";
 import { londonNow, weekdayOf } from "@/lib/hours";
 import { getMenu, getMenuCached } from "@/lib/menu";
-import { getSettingsSafe } from "@/lib/settings";
+import { getSettingsCachedSafe } from "@/lib/settings";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { toSlotConfig } from "@/lib/settings";
 import { SITE } from "@/lib/site";
@@ -70,7 +70,7 @@ const ORDER_FAQS = [
 export default async function OrderPage({ searchParams }: { searchParams: Promise<{ item?: string | string[] }> }) {
   const params = await searchParams;
   // getMenuCached is unstable_cache 60s — avoids DB hit on every /order hit (order is dynamic due to searchParams)
-  const [menuRaw, settings] = await Promise.all([(getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>), getSettingsSafe()]);
+  const [menuRaw, settings] = await Promise.all([(getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>), getSettingsCachedSafe()]);
   const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
   const slotConfig = toSlotConfig(settings);
   const itemParam = Array.isArray(params.item) ? params.item[0] : params.item;

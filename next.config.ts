@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   // Dev-only. Lets the hosted preview iframe load the admin dashboard.
   allowedDevOrigins: ["*.e2b.app", "*.e2b.dev"],
   images: {

@@ -10,8 +10,9 @@ import { hasPriceRange, requiredChoiceHint, startingPrice } from "@/lib/menu-uti
 import { SITE } from "@/lib/site";
 import type { MenuCategory, MenuItem } from "@/lib/types";
 import { BasketPanel, type CheckoutDetails } from "./BasketPanel";
-import { ItemDialog } from "./ItemDialog";
+import dynamic from "next/dynamic";
 import { lineKey, reconcileBasket, type BasketLine, type BasketOption } from "./basket";
+const ItemDialog = dynamic(() => import("./ItemDialog").then((m) => m.ItemDialog), { ssr: false });
 
 const BASKET_KEY = "tc_basket_v1";
 const DETAILS_KEY = "tc_customer_v1";
