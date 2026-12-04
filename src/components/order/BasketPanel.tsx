@@ -168,6 +168,54 @@ export function BasketPanel(props: Props) {
 )}
         </fieldset>
 
+        {days.length === 0 ? (
+          <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="font-semibold">No collection slots available right now</p>
+            <p className="mt-1 text-amber-700">Please try again in a few minutes or call us on {SITE.phoneDisplay} to order by phone.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={fieldId("date")} className="label">
+                Collection date <span className="text-chili" aria-hidden="true">*</span>
+              </label>
+              <select
+                id={fieldId("date")}
+                value={slot.date}
+                onChange={(e) => {
+                  const newDate = e.target.value;
+                  const day = days.find((d) => d.date === newDate);
+                  onSlot({ date: newDate, time: day?.times[0] ?? "" });
+                }}
+                className="input"
+              >
+                {days.map((d) => (
+                  <option key={d.date} value={d.date}>
+                    {d.label} — {d.date}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={fieldId("time")} className="label">
+                Collection time <span className="text-chili" aria-hidden="true">*</span>
+              </label>
+              <select
+                id={fieldId("time")}
+                value={slot.time}
+                onChange={(e) => onSlot({ ...slot, time: e.target.value })}
+                className="input"
+              >
+                {(selectedDay?.times ?? []).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
         <div>
           <label htmlFor={fieldId("name")} className="label">
             Name <span className="text-chili" aria-hidden="true">*</span>
