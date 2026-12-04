@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thai Courtyard — Logo Glow Demo</title>
+<style>
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#2f4e55; font-family:system-ui, sans-serif; }
+  .wrap { text-align:center; padding:40px 20px; }
+  h1 { color:#e3c77f; font-weight:600; font-size:14px; letter-spacing:.18em; text-transform:uppercase; margin:0 0 28px; opacity:.9; }
+  .logo-wrap { position:relative; width:min(360px, 80vw); aspect-ratio:1; margin:0 auto; isolation:isolate; }
+  .logo-wrap img { width:100%; height:100%; object-fit:contain; display:block; }
+  /* left-to-right glow sweep */
+  .shine {
+    position:absolute; inset:0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0) 40%, rgba(255,230,160,0.95) 50%, rgba(255,255,255,0) 60%, transparent 70%);
+    background-size:200% 100%;
+    background-position:-100% 0;
+    mix-blend-mode: screen;
+    opacity:0;
+    pointer-events:none;
+    filter: blur(0.5px);
+  }
+  .logo-wrap.animate .shine {
+    animation: sweep 2.8s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0% { background-position:-100% 0; opacity:0; }
+    15% { opacity:1; }
+    55% { opacity:1; }
+    75% { opacity:0; }
+    100% { background-position:100% 0; opacity:0; }
+  }
+  /* subtle outer glow pulse in sync */
+  .logo-wrap.animate::after {
+    content:"";
+    position:absolute; inset:-6%;
+    border-radius:50%;
+    background: radial-gradient(ellipse at center, rgba(233,199,127,0.35), transparent 65%);
+    opacity:0;
+    z-index:-1;
+    animation: pulse 2.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 70%, 100% { opacity:0; transform:scale(0.97); }
+    30% { opacity:1; transform:scale(1); }
+  }
+  .controls { margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .btn { appearance:none; border:1px solid rgba(227,199,127,.5); background:rgba(0,0,0,.2); color:#e3c77f; padding:8px 14px; border-radius:999px; font-size:13px; cursor:pointer; }
+  .btn.active { background:#c9a14a; color:#1d1b1a; border-color:#c9a14a; font-weight:600; }
+  .note { margin-top:18px; color:rgba(255,255,255,.6); font-size:12px; line-height:1.5; max-width:520px; margin-left:auto; margin-right:auto; }
+  code { color:#e3c77f; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Thai Courtyard — Logo glow (left → right)</h1>
+  <div class="logo-wrap animate" id="logo">
+    <img src="/images/logo-emblem.png" alt="Thai Courtyard logo">
+    <div class="shine" aria-hidden="true"></div>
+  </div>
+  <div class="controls">
+    <button class="btn active" onclick="toggle(true)">▶ Play</button>
+    <button class="btn" onclick="toggle(false)">⏸ Pause</button>
+    <button class="btn" onclick="loopSpeed(2.8)">Slow (2.8s)</button>
+    <button class="btn" onclick="loopSpeed(1.6)">Fast (1.6s)</button>
+  </div>
+  <p class="note">
+   This is <strong>CSS-only</strong> — ~2KB, loops forever, no video file needed. For a <code>.gif</code> / <code>.mp4</code> (Instagram, email), I can export this exact sweep as a transparent-background GIF/MP4 or drop-in React component. Want it on the homepage hero?
+  </p>
+</div>
+<script>
+  function toggle(on){
+    document.getElementById('logo').classList.toggle('animate', on);
+    document.querySelectorAll('.controls .btn').forEach(b=>b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+  function loopSpeed(s){
+    const el = document.getElementById('logo');
+    el.querySelector('.shine').style.animationDuration = s+'s';
+    el.style.setProperty('--dur', s+'s');
+    el.style.animation = 'none';
+    // also update pseudo
+    const style = document.createElement('style');
+    style.textContent = `.logo-wrap.animate .shine{animation-duration:${s}s} .logo-wrap.animate::after{animation-duration:${s}s}`;
+    document.head.appendChild(style);
+  }
+</script>
+</body>
+</html>
