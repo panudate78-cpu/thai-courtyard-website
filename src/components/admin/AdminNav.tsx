@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -28,9 +27,9 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { IMG } from "@/lib/image-manifest";
 import type { VisitSourceStats, VisitStats } from "@/lib/visits";
 import { VisitCounter } from "./VisitCounter";
+import { LogoVideo } from "@/components/site/LogoVideo";
 
 type Counts = { newOrders: number; pendingBookings: number; unreadMessages: number };
 
@@ -146,7 +145,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
     <>
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-charcoal px-4 text-cream lg:hidden print:hidden">
         <Link href="/admin" className="flex items-center gap-2">
-          <Image src={IMG.logo.src} alt="" width={34} height={32} className="h-8 w-auto" />
+          <LogoVideo width={34} height={32} className="h-8 w-auto" />
           <span className="font-serif text-lg font-semibold text-gold-light">Thai Courtyard Admin</span>
         </Link>
         <button
@@ -172,7 +171,7 @@ export function AdminNav({ counts, visits, sources }: { counts: Counts; visits: 
 
       <aside className="hidden bg-charcoal text-cream lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:p-5 print:hidden lg:[&::-webkit-scrollbar]:w-1 lg:[&::-webkit-scrollbar-thumb]:rounded-full lg:[&::-webkit-scrollbar-thumb]:bg-cream/20 hover:lg:[&::-webkit-scrollbar-thumb]:bg-cream/30">
         <Link href="/admin" className="flex items-center gap-3 px-2">
-          <Image src={IMG.logo.src} alt="" width={46} height={44} className="h-11 w-auto" />
+          <LogoVideo width={46} height={44} className="h-11 w-auto" />
           <span className="leading-tight">
             <span className="block font-serif text-xl font-semibold text-gold-light">Thai Courtyard</span>
             <span className="text-[10px] tracking-[0.3em] text-cream/50 uppercase">Admin</span>
