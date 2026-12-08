@@ -90,7 +90,7 @@ else:
 story.append(Paragraph("Stop Paying 35% + VAT to Online Ordering Platforms.<br/>Keep 100%* With Your Own Site.", s_title))
 # Footnote for headline — Stripe fee disclosure
 story.append(Paragraph("<font size=5 color='#9a9a9a'>*After Stripe 1.4% + 20p card fees — same on all. We take 0% commission; you keep the rest.</font>", ParagraphStyle('HeadFootnote', parent=s_small, alignment=TA_CENTER, fontSize=5, leading=6, textColor=HexColor("#9a9a9a"), spaceBefore=0, spaceAfter=1)))
-story.append(Paragraph("Two simple tiers. Add a printer only if you need one.", s_subtitle))
+story.append(Paragraph("Two simple tiers. No contracts, you own everything.", s_subtitle))
 story.append(HRFlowable(width="30%", thickness=0.8, lineCap='round', color=GOLD, spaceBefore=2, spaceAfter=6, hAlign='CENTER'))
 story.append(Spacer(1, 4*mm))
 
