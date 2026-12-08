@@ -55,34 +55,18 @@ def header_footer(canvas, doc):
 doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=14*mm, rightMargin=14*mm, topMargin=18*mm, bottomMargin=12*mm, title="Pricing Tiers — Full Price Beat Breakdown vs eTakeawayMax & MealMap", author="Thai Courtyard")
 story = []
 
-# Logo — Thai Courtyard — use Thai Courtyard emblem
-launchpad_path = pathlib.Path("public/images/logo-emblem-transparent.png")
-logo_path = launchpad_path if launchpad_path.exists() else pathlib.Path("public/images/launchpad-logo.png")
+# Logo — Thai Courtyard emblem
+logo_path = pathlib.Path("public/images/logo-emblem-transparent.png")
 if logo_path.exists():
     from PIL import Image as PILImage
     im = PILImage.open(str(logo_path)).convert("RGBA")
-    # Preserve aspect: horizontal Launchpad logo vs square Thai logo
-    bg = PILImage.new("RGBA", im.size, (255,255,255,0))
-    # For PDF, composite on white if needed — Launchpad has dark blue bg already
-    if logo_path.name == "launchpad-logo.png":
-        # Horizontal logo 410x116 — use wider width, auto height
-        tmp_logo = "/tmp/logo_for_pdf.png"
-        # Resize proportionally to ~55mm wide
-        target_w = int(55 * 11.8)  # ~649px at 300dpi
-        aspect = im.size[1] / im.size[0]
-        target_h = int(target_w * aspect)
-        im2 = im.resize((target_w, target_h), PILImage.LANCZOS)
-        im2.save(tmp_logo, "PNG")
-        from reportlab.platypus import Image as RLImage
-        story.append(RLImage(tmp_logo, width=55*mm, height=55*aspect*mm))
-    else:
-        bg = PILImage.new("RGB", im.size, (255,255,255))
-        bg.paste(im, mask=im.split()[3])
-        tmp_logo = "/tmp/logo_for_pdf.jpg"
-        bg = bg.resize((680, 680), PILImage.LANCZOS)
-        bg.save(tmp_logo, "JPEG", quality=92)
-        from reportlab.platypus import Image as RLImage
-        story.append(RLImage(tmp_logo, width=22*mm, height=22*mm))
+    bg = PILImage.new("RGB", im.size, (255,255,255))
+    bg.paste(im, mask=im.split()[3])
+    tmp_logo = "/tmp/logo_for_pdf.jpg"
+    bg = bg.resize((680, 680), PILImage.LANCZOS)
+    bg.save(tmp_logo, "JPEG", quality=92)
+    from reportlab.platypus import Image as RLImage
+    story.append(RLImage(tmp_logo, width=22*mm, height=22*mm))
     story.append(Spacer(1, 2*mm))
 else:
     story.append(Spacer(1, 10*mm))
