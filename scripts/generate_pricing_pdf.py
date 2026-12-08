@@ -90,7 +90,7 @@ else:
 story.append(Paragraph("Stop Paying 35% + VAT to Online Ordering Platforms.<br/>Keep 100%* With Your Own Site.", s_title))
 # Footnote for headline — Stripe fee disclosure
 story.append(Paragraph("<font size=5 color='#9a9a9a'>*After Stripe 1.4% + 20p card fees — same on all. We take 0% commission; you keep the rest.</font>", ParagraphStyle('HeadFootnote', parent=s_small, alignment=TA_CENTER, fontSize=5, leading=6, textColor=HexColor("#9a9a9a"), spaceBefore=0, spaceAfter=1)))
-story.append(Paragraph("Two simple tiers. No contracts, you own everything.", s_subtitle))
+story.append(Paragraph("Two simple tiers. No lock-in — your domain & data stay yours.", s_subtitle))
 story.append(HRFlowable(width="30%", thickness=0.8, lineCap='round', color=GOLD, spaceBefore=2, spaceAfter=6, hAlign='CENTER'))
 story.append(Spacer(1, 4*mm))
 
@@ -109,7 +109,7 @@ lite_table = Table([
     [HRFlowable(width="70%", thickness=0.4, color=SAND, hAlign='CENTER')],
     [Paragraph('<font size=7 color="#3b3532"><b>Ideal for:</b> Pizza, Chinese, Indian, Thai, kebab — 15-40 orders/day, collection only</font>', s_small)],
     [Paragraph('✓  Branded site + <b>/order</b> (30-min lead, pay on collection)<br/>✓  Menu, allergens, live pricing<br/>✓  Automatic kitchen printing — <b>we handle it free</b><br/>✓  Admin: Orders, Menu, Customers, Messages, Settings<br/>✓  Transparent video logo, Deliveroo link, 1-week setup', ParagraphStyle('CInc', parent=s_small, textColor=CHARCOAL, leading=11))],
-    [Paragraph('<font color="#ffffff"><b>Then £29/mo</b> &nbsp;•&nbsp; No contracts, you own everything</font>', ParagraphStyle('CMonth', parent=s_small, alignment=TA_CENTER, textColor=colors.white, backColor=CHARCOAL, borderPadding=(6,0,6)))],
+    [Paragraph('<font color="#ffffff"><b>Then £29/mo</b> &nbsp;•&nbsp; No contracts, cancel anytime</font>', ParagraphStyle('CMonth', parent=s_small, alignment=TA_CENTER, textColor=colors.white, backColor=CHARCOAL, borderPadding=(6,0,6)))],
 ], colWidths=[82*mm])
 lite_table.setStyle(TableStyle([
     ('BACKGROUND', (0,0), (-1,0), GOLD),
@@ -158,11 +158,11 @@ story.append(Spacer(1, 2*mm))
 story.append(Paragraph('<b>Hardware?</b> Already have it? We will work with it. Need anything? We can provide it at your expense.', ParagraphStyle('PrinterNote', parent=s_small, alignment=TA_CENTER, backColor=HexColor("#fff8e6"), borderPadding=(6,6,6), textColor=CHARCOAL)))
 story.append(Spacer(1, 1*mm))
 # --- What You Get - moved up so offer is clear before comparisons ---
-story.append(Paragraph("What You Get — All Yours, No Lock-In", ParagraphStyle('WYGHead', parent=s_h2, spaceBefore=2, spaceAfter=1)))
-story.append(Paragraph("Same stack as our pilot — you own the domain, site, code & customer data.", s_small))
+story.append(Paragraph("What You Get — Your Domain & Data, No Lock-In", ParagraphStyle('WYGHead', parent=s_h2, spaceBefore=2, spaceAfter=1)))
+story.append(Paragraph("Same stack as our pilot — your domain & customer data are yours to keep & export; the code & build stay with us, hosted & maintained.", s_small))
 _wyg_style = ParagraphStyle('WYG', parent=s_small, fontSize=7, leading=9, spaceAfter=2)
 _wyg_data = [
-    [Paragraph('<font color="#c9a14a"><b>✓</b></font>  Bespoke site — fast, not a template', _wyg_style), Paragraph('<font color="#c9a14a"><b>✓</b></font>  You own <b>domain, code & DB</b> — export anytime', _wyg_style)],
+    [Paragraph('<font color="#c9a14a"><b>✓</b></font>  Bespoke site — fast, not a template', _wyg_style), Paragraph('<font color="#c9a14a"><b>✓</b></font>  Your <b>domain & customer data</b> — export anytime', _wyg_style)],
     [Paragraph('<font color="#c9a14a"><b>✓</b></font>  Auto kitchen print — <b>we handle it free</b>', _wyg_style), Paragraph('<font color="#c9a14a"><b>✓</b></font>  Deliveroo kept for delivery, direct for collection', _wyg_style)],
     [Paragraph('<font color="#c9a14a"><b>✓</b></font>  <b>Accounting CSVs</b> — QuickBooks/Xero/Sage/FreeAgent', _wyg_style), Paragraph('<font color="#c9a14a"><b>✓</b></font>  Live in 7 days — we build your menu', _wyg_style)],
 ]
@@ -314,7 +314,7 @@ feat_hdr = [
 feat_rows_raw = [
     ["0% commission to you", "✓ 0%", "✓ 0%", "<b>✓ 0%</b>", "<b>✓ 0%</b>"],
     ["Customer pays extra fee?", "No*<br/><font size=5>you add 50-60p</font>", "<b><font color=\"#b42318\">YES — platform fee</font></b><br/><font size=5>kills conversion</font>", "<b><font color=\"#1d7a3a\">NO</font></b>", "<b><font color=\"#1d7a3a\">NO</font></b>"],
-    ["You own site + data", "<font color=\"#b42318\">No</font> — they take control of domain", "No — on mealmapstore", "<b><font color=\"#1d7a3a\">YES</font></b>", "<b><font color=\"#1d7a3a\">YES</font></b>"],
+    ["You own domain & data", "<font color=\"#b42318\">No</font> — they take control of domain", "No — on mealmapstore", "<b><font color=\"#1d7a3a\">YES</font></b>", "<b><font color=\"#1d7a3a\">YES</font></b>"],
     ["Hardware forced?", "£199 printer", "GPRS only", "<b>We work with it</b>", "<b>We work with it</b>"],
     ["Apps", "£14.50 inc but <font size=5>you pay Apple £79 + Google $25</font>", "Single app inc", "Website only (fast)", "Website + SEO"],
     ["Auto-print", "Wi-Fi printer", "GPRS + smart confirm", "<b>Automatic</b>", "<b>Automatic</b>"],
