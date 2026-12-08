@@ -46,18 +46,18 @@ def header_footer(canvas, doc):
     canvas.drawCentredString(A4[0]/2, A4[1]-8*mm, "DIRECT ORDERING  •  0% COMMISSION  •  YOU OWN EVERYTHING  •  7-DAY SETUP")
     canvas.setFont("Helvetica", 6)
     canvas.setFillColor(HexColor("#ffffffAA"))
-    canvas.drawCentredString(A4[0]/2, A4[1]-11*mm, "Launchpad Studio  •  Built for independents  •  hello@launchpad.studio  •  07856 446509")
+    canvas.drawCentredString(A4[0]/2, A4[1]-11*mm, "Thai Courtyard  •  East Molesey  •  thaicourtyardmolesey.co.uk  •  07856 446509")
     canvas.setFillColor(HexColor("#9a9a9a"))
     canvas.setFont("Helvetica", 6)
     canvas.drawRightString(A4[0]-12*mm, 10*mm, f"{doc.page}")
     canvas.restoreState()
 
-doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=14*mm, rightMargin=14*mm, topMargin=18*mm, bottomMargin=12*mm, title="Pricing Tiers — Full Price Beat Breakdown vs eTakeawayMax & MealMap", author="Launchpad Studio")
+doc = SimpleDocTemplate(str(output), pagesize=A4, leftMargin=14*mm, rightMargin=14*mm, topMargin=18*mm, bottomMargin=12*mm, title="Pricing Tiers — Full Price Beat Breakdown vs eTakeawayMax & MealMap", author="Thai Courtyard")
 story = []
 
-# Logo — Launchpad Studio (rebranded) — use horizontal launchpad logo
-launchpad_path = pathlib.Path("public/images/launchpad-logo.png")
-logo_path = launchpad_path if launchpad_path.exists() else pathlib.Path("public/images/logo-emblem-transparent.png")
+# Logo — Thai Courtyard — use Thai Courtyard emblem
+launchpad_path = pathlib.Path("public/images/logo-emblem-transparent.png")
+logo_path = launchpad_path if launchpad_path.exists() else pathlib.Path("public/images/launchpad-logo.png")
 if logo_path.exists():
     from PIL import Image as PILImage
     im = PILImage.open(str(logo_path)).convert("RGBA")
@@ -82,8 +82,8 @@ if logo_path.exists():
         bg = bg.resize((680, 680), PILImage.LANCZOS)
         bg.save(tmp_logo, "JPEG", quality=92)
         from reportlab.platypus import Image as RLImage
-        story.append(RLImage(tmp_logo, width=38*mm, height=38*mm))
-    story.append(Spacer(1, 4*mm))
+        story.append(RLImage(tmp_logo, width=22*mm, height=22*mm))
+    story.append(Spacer(1, 2*mm))
 else:
     story.append(Spacer(1, 10*mm))
 
@@ -156,9 +156,9 @@ tiers.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP'), ('LEFTPADDING', (0
 story.append(tiers)
 story.append(Spacer(1, 2*mm))
 story.append(Paragraph('<b>Hardware?</b> Already have it? We will work with it. Need anything? We can provide it at your expense.', ParagraphStyle('PrinterNote', parent=s_small, alignment=TA_CENTER, backColor=HexColor("#fff8e6"), borderPadding=(6,6,6), textColor=CHARCOAL)))
-story.append(Spacer(1, 2*mm))
+story.append(Spacer(1, 1*mm))
 # --- What You Get - moved up so offer is clear before comparisons ---
-story.append(Paragraph("What You Get — All Yours, No Lock-In", ParagraphStyle('WYGHead', parent=s_h2, spaceBefore=4, spaceAfter=2)))
+story.append(Paragraph("What You Get — All Yours, No Lock-In", ParagraphStyle('WYGHead', parent=s_h2, spaceBefore=2, spaceAfter=1)))
 story.append(Paragraph("Same stack as our pilot — you own the domain, site, code & customer data.", s_small))
 _wyg_style = ParagraphStyle('WYG', parent=s_small, fontSize=7, leading=9, spaceAfter=2)
 _wyg_data = [
@@ -180,9 +180,9 @@ _admin1 = _pl.Path("public/images/admin-orders.png")
 _admin2 = _pl.Path("public/images/admin-accounting.png")
 if _admin1.exists() and _admin2.exists():
     # Use fixed height to keep layout tidy, preserve aspect via width
-    _img1 = _RLImg(str(_admin1), width=62*mm, height=34*mm)
+    _img1 = _RLImg(str(_admin1), width=58*mm, height=32*mm)
     _img1.hAlign = 'CENTER'
-    _img2 = _RLImg(str(_admin2), width=62*mm, height=34*mm)
+    _img2 = _RLImg(str(_admin2), width=58*mm, height=32*mm)
     _img2.hAlign = 'CENTER'
     _cap_style = ParagraphStyle('Cap', parent=s_small, alignment=TA_CENTER, fontSize=6.5, leading=8, textColor=HexColor("#6b6b6b"), spaceBefore=2)
     _admin_table = Table([
@@ -448,7 +448,7 @@ story.append(Spacer(1, 3*mm))
 # How it works
 cta_data = [[
     Paragraph('<b>Ready to keep your 35% + VAT?</b><br/><font size=8>Live demo: thaicourtyardmolesey.co.uk → /order</font>', ParagraphStyle('CTABig', parent=s_body, alignment=TA_CENTER, textColor=colors.white, fontName='Helvetica-Bold', leading=12)),
-    Paragraph('<b>07856 446509</b><br/><font size=7>hello@launchpad.studio<br/>London, UK</font>', ParagraphStyle('CTAContact', parent=s_small, alignment=TA_CENTER, textColor=GOLD_LIGHT, fontName='Helvetica-Bold'))
+    Paragraph('<b>07856 446509</b><br/><font size=7>thaicourtyardmolesey.co.uk<br/>East Molesey, UK</font>', ParagraphStyle('CTAContact', parent=s_small, alignment=TA_CENTER, textColor=GOLD_LIGHT, fontName='Helvetica-Bold'))
 ]]
 cta = Table(cta_data, colWidths=[110*mm, 56*mm])
 cta.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CHARCOAL), ('VALIGN', (0,0), (-1,-1), 'MIDDLE'), ('TOPPADDING', (0,0), (-1,-1), 10), ('BOTTOMPADDING', (0,0), (-1,-1), 10), ('LEFTPADDING', (0,0), (-1,-1), 8), ('RIGHTPADDING', (0,0), (-1,-1), 8), ('ROUNDEDCORNERS', [8,8,8,8])]))
@@ -476,7 +476,7 @@ steps2 = Table([
 steps2.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CREAM), ('BOX', (0,0), (-1,-1), 0.4, SAND), ('INNERGRID', (0,0), (-1,-1), 0.4, SAND), ('VALIGN', (0,0), (-1,-1), 'TOP'), ('TOPPADDING', (0,0), (-1,-1), 4), ('BOTTOMPADDING', (0,0), (-1,-1), 4), ('ROUNDEDCORNERS', [6,6,6,6])]))
 story.append(steps2)
 story.append(Spacer(1, 3*mm))
-story.append(Paragraph("Questions? Call <b>07856 446509</b> or email <b>hello@launchpad.studio</b> — we’ll show you the same stack Thai Courtyard runs daily.", ParagraphStyle('FinalNote', parent=s_small, alignment=TA_CENTER, textColor=CHARCOAL, fontName='Helvetica-Bold', backColor=HexColor('#fff8e6'), borderPadding=(4,4,4), fontSize=7, leading=9)))
+story.append(Paragraph("Questions? Call <b>07856 446509</b> or visit <b>thaicourtyardmolesey.co.uk</b> — we’ll show you the Thai Courtyard stack live.", ParagraphStyle('FinalNote', parent=s_small, alignment=TA_CENTER, textColor=CHARCOAL, fontName='Helvetica-Bold', backColor=HexColor('#fff8e6'), borderPadding=(4,4,4), fontSize=7, leading=9)))
 # sources footer note
 story.append(Spacer(1, 2*mm))
 story.append(Paragraph('Sources: etakeawaymax.co.uk/packages, mealmapstore.co.uk, mealmap.co.uk/sell-with-us, ordara.co.uk/pricing (Nov 2026)', ParagraphStyle('Sources', parent=s_small, fontSize=6, leading=8, textColor=HexColor('#9a9a9a'))))
