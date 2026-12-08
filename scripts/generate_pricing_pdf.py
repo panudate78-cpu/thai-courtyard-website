@@ -392,7 +392,7 @@ bt.setStyle(TableStyle([
 story.append(bt)
 story.append(Spacer(1, 1.5*mm))
 story.append(Paragraph('* MealMap Year 1 £1,800 is £647 cheaper than your bundle Year 1 — but charges your diners forever + you don’t own the site. Year 2 you are £852/yr cheaper and own everything. Example profit on 3-site Lite bundle after ~£10/mo infra per site: <b>~£2,087 Year 1 (~£58/mo/site)</b> ex VAT.', s_small))
-story.append(Spacer(1, 3*mm))
+story.append(Spacer(1, 2*mm))
 
 # Head-to-head vs Ordara/eTakeaway/MealMap summary (keep existing)
 story.append(Paragraph("Head to Head — All 5 at a Glance", s_h2))
@@ -454,10 +454,11 @@ cta = Table(cta_data, colWidths=[110*mm, 56*mm])
 cta.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CHARCOAL), ('VALIGN', (0,0), (-1,-1), 'MIDDLE'), ('TOPPADDING', (0,0), (-1,-1), 10), ('BOTTOMPADDING', (0,0), (-1,-1), 10), ('LEFTPADDING', (0,0), (-1,-1), 8), ('RIGHTPADDING', (0,0), (-1,-1), 8), ('ROUNDEDCORNERS', [8,8,8,8])]))
 story.append(cta)
 story.append(Spacer(1, 6*mm))
-# Fill page 4 — make it useful, not blank
-story.append(PageBreak())
-story.append(Paragraph("Pricing Notes & Next Steps", s_h1))
-story.append(Paragraph("How we keep it cheap and you keep control — and how to go live in 7 days.", s_small))
+# Pricing Notes — flows naturally, no forced blank page
+story.append(Spacer(1, 6*mm))
+story.append(HRFlowable(width="100%", thickness=0.6, color=HexColor("#e5d9c3"), spaceBefore=2, spaceAfter=2))
+story.append(Paragraph("Pricing Notes & Next Steps", ParagraphStyle('PNHead', parent=s_h1, spaceBefore=8, spaceAfter=4)))
+story.append(Paragraph("How we keep it cheap and you keep control — and how to go live in 7 days.", ParagraphStyle('PNSub', parent=s_small, spaceBefore=0, spaceAfter=4)))
 notes = [
     ["<b>What’s included?</b>", "Branded site (your colours/logo), menu build, payments & printing setup, admin login, 7-day support. You keep Deliveroo."],
     ["<b>VAT & card fees?</b>", "All prices ex VAT. Stripe 1.4% + 20p is the only per-order fee. No hidden SMS fees. No customer platform fee like MealMap."],
@@ -466,16 +467,16 @@ notes = [
     ["<b>Hardware?</b>", "Have it? We will work with it. Need it? We provide it at cost."],
 ]
 for title, desc in notes:
-    story.append(Paragraph(f"<font color='#c9a14a'><b>▸</b></font>  <b>{title[3:-4]}</b> — {desc}", ParagraphStyle('NoteBullet', parent=s_small, leftIndent=6, leading=11, spaceAfter=4)))
-story.append(Spacer(1, 3*mm))
+    story.append(Paragraph(f"<font color='#c9a14a'><b>▸</b></font>  <b>{title[3:-4]}</b> — {desc}", ParagraphStyle('NoteBullet', parent=s_small, leftIndent=6, leading=10, spaceAfter=2, fontSize=7)))
+story.append(Spacer(1, 2*mm))
 # Next steps flow
 steps2 = Table([
     [Paragraph('<b>1. Demo</b><br/><font size=7>Try the live demo at thaicourtyardmolesey.co.uk/order</font>', s_small), Paragraph('<b>2. Setup</b><br/><font size=7>We build your menu & connect everything in 7 days</font>', s_small), Paragraph('<b>3. Keep 35% + VAT</b><br/><font size=7>Go live — orders print, money in your account</font>', s_small)],
 ], colWidths=[56*mm, 56*mm, 56*mm])
-steps2.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CREAM), ('BOX', (0,0), (-1,-1), 0.4, SAND), ('INNERGRID', (0,0), (-1,-1), 0.4, SAND), ('VALIGN', (0,0), (-1,-1), 'TOP'), ('TOPPADDING', (0,0), (-1,-1), 6), ('BOTTOMPADDING', (0,0), (-1,-1), 6), ('ROUNDEDCORNERS', [6,6,6,6])]))
+steps2.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CREAM), ('BOX', (0,0), (-1,-1), 0.4, SAND), ('INNERGRID', (0,0), (-1,-1), 0.4, SAND), ('VALIGN', (0,0), (-1,-1), 'TOP'), ('TOPPADDING', (0,0), (-1,-1), 4), ('BOTTOMPADDING', (0,0), (-1,-1), 4), ('ROUNDEDCORNERS', [6,6,6,6])]))
 story.append(steps2)
 story.append(Spacer(1, 3*mm))
-story.append(Paragraph("Questions? Call <b>07856 446509</b> or email <b>hello@launchpad.studio</b> — we’ll show you the same stack Thai Courtyard runs daily.", ParagraphStyle('FinalNote', parent=s_small, alignment=TA_CENTER, textColor=CHARCOAL, fontName='Helvetica-Bold', backColor=HexColor('#fff8e6'), borderPadding=(6,6,6))))
+story.append(Paragraph("Questions? Call <b>07856 446509</b> or email <b>hello@launchpad.studio</b> — we’ll show you the same stack Thai Courtyard runs daily.", ParagraphStyle('FinalNote', parent=s_small, alignment=TA_CENTER, textColor=CHARCOAL, fontName='Helvetica-Bold', backColor=HexColor('#fff8e6'), borderPadding=(4,4,4), fontSize=7, leading=9)))
 # sources footer note
 story.append(Spacer(1, 2*mm))
 story.append(Paragraph('Sources: etakeawaymax.co.uk/packages, mealmapstore.co.uk, mealmap.co.uk/sell-with-us, ordara.co.uk/pricing (Nov 2026)', ParagraphStyle('Sources', parent=s_small, fontSize=6, leading=8, textColor=HexColor('#9a9a9a'))))
