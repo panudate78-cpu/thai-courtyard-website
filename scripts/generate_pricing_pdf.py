@@ -314,7 +314,7 @@ feat_hdr = [
 feat_rows_raw = [
     ["0% commission to you", "✓ 0%", "✓ 0%", "<b>✓ 0%</b>", "<b>✓ 0%</b>"],
     ["Customer pays extra fee?", "No*<br/><font size=5>you add 50-60p</font>", "<b><font color=\"#b42318\">YES — platform fee</font></b><br/><font size=5>kills conversion</font>", "<b><font color=\"#1d7a3a\">NO</font></b>", "<b><font color=\"#1d7a3a\">NO</font></b>"],
-    ["You own site + data", "<font color=\"#b42318\">No</font> — they take control of domain", "No — on mealmapstore", "<b><font color=\"#1d7a3a\">YES</font></b> — Next.js, domain, DB", "<b><font color=\"#1d7a3a\">YES</font></b>"],
+    ["You own site + data", "<font color=\"#b42318\">No</font> — they take control of domain", "No — on mealmapstore", "<b><font color=\"#1d7a3a\">YES</font></b>", "<b><font color=\"#1d7a3a\">YES</font></b>"],
     ["Hardware forced?", "£199 printer", "GPRS only", "<b>We work with it</b>", "<b>We work with it</b>"],
     ["Apps", "£14.50 inc but <font size=5>you pay Apple £79 + Google $25</font>", "Single app inc", "Website only (fast)", "Website + SEO"],
     ["Auto-print", "Wi-Fi printer", "GPRS + smart confirm", "<b>Automatic</b>", "<b>Automatic</b>"],
