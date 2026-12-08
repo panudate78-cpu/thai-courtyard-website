@@ -453,21 +453,22 @@ cta_data = [[
 cta = Table(cta_data, colWidths=[110*mm, 56*mm])
 cta.setStyle(TableStyle([('BACKGROUND', (0,0), (-1,-1), CHARCOAL), ('VALIGN', (0,0), (-1,-1), 'MIDDLE'), ('TOPPADDING', (0,0), (-1,-1), 10), ('BOTTOMPADDING', (0,0), (-1,-1), 10), ('LEFTPADDING', (0,0), (-1,-1), 8), ('RIGHTPADDING', (0,0), (-1,-1), 8), ('ROUNDEDCORNERS', [8,8,8,8])]))
 story.append(cta)
-story.append(Spacer(1, 6*mm))
+story.append(Spacer(1, 4*mm))
 # Pricing Notes — flows naturally, no forced blank page
-story.append(Spacer(1, 6*mm))
+story.append(Spacer(1, 3*mm))
 story.append(HRFlowable(width="100%", thickness=0.6, color=HexColor("#e5d9c3"), spaceBefore=2, spaceAfter=2))
-story.append(Paragraph("Pricing Notes & Next Steps", ParagraphStyle('PNHead', parent=s_h1, spaceBefore=8, spaceAfter=4)))
+story.append(Paragraph("Pricing Notes & Next Steps", ParagraphStyle('PNHead', parent=s_h1, spaceBefore=6, spaceAfter=3)))
 story.append(Paragraph("How we keep it cheap and you keep control — and how to go live in 7 days.", ParagraphStyle('PNSub', parent=s_small, spaceBefore=0, spaceAfter=4)))
 notes = [
-    ["<b>What’s included?</b>", "Branded site (your colours/logo), menu build, payments & printing setup, admin login, 7-day support. You keep Deliveroo."],
-    ["<b>VAT & card fees?</b>", "All prices ex VAT. Stripe 1.4% + 20p is the only per-order fee. No hidden SMS fees. No customer platform fee like MealMap."],
-    ["<b>Contracts?</b>", "Monthly rolling. Cancel anytime, export your customers. No 12-month lock."],
-    ["<b>Multi-site?</b>", "Lite Bundle £1,499 + £79/mo for 3 sites. You win Year 2 by £852-£2,616/yr vs Ordara/eTakeaway/MealMap."],
-    ["<b>Hardware?</b>", "Have it? We will work with it. Need it? We provide it at cost."],
+    ["<b>What’s included?</b>", "Your branded site instance hosted & maintained (colours/logo), menu build, Stripe & print, admin, 7-day support. You keep Deliveroo. Code/build is our IP — licensed while subscribed."],
+    ["<b>Who owns what?</b>", "You own domain, brand & customer data — export CSV anytime. We own code/build & platform, hosted for you. Cancel anytime; we export & redirect domain."],
+    ["<b>VAT & fees?</b>", "All ex VAT. Stripe 1.4% + 20p only fee. No SMS or MealMap-style customer fee."],
+    ["<b>Contracts?</b>", "Monthly rolling. No 12-mo lock. 30 days notice to cancel."],
+    ["<b>Multi-site?</b>", "Lite Bundle £1,499 + £79/mo for 3 sites. Win Year 2 by £852-£2,616/yr."],
+    ["<b>Hardware?</b>", "Have it? We work with it. Need it? At cost."],
 ]
 for title, desc in notes:
-    story.append(Paragraph(f"<font color='#c9a14a'><b>▸</b></font>  <b>{title[3:-4]}</b> — {desc}", ParagraphStyle('NoteBullet', parent=s_small, leftIndent=6, leading=10, spaceAfter=2, fontSize=7)))
+    story.append(Paragraph(f"<font color='#c9a14a'><b>▸</b></font>  <b>{title[3:-4]}</b> — {desc}", ParagraphStyle('NoteBullet', parent=s_small, leftIndent=6, leading=9, spaceAfter=1.5, fontSize=6.5)))
 story.append(Spacer(1, 2*mm))
 # Next steps flow
 steps2 = Table([
