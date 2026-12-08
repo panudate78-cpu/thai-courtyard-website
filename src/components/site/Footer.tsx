@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, MapPin, Navigation, Phone, Star } from "lucide-react";
+import { LaunchpadCredit } from "@/components/LaunchpadCredit";
 import { DeliverooButton, OpeningHours } from "@/components/ui";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { LogoVideo } from "./LogoVideo";
@@ -103,6 +104,10 @@ export function Footer() {
         <div className="container-x flex flex-col gap-3 py-6 text-xs text-cream/55 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
             <p>© {year} Thai Courtyard, East Molesey, Surrey KT8 0DR. All rights reserved. Thai restaurant near Hampton Court Palace.</p>
+            <LaunchpadCredit
+              className="text-cream/50"
+              linkClassName="text-cream/70 decoration-cream/25 hover:text-gold-light hover:decoration-gold-light/70"
+            />
           </div>
           <p className="flex gap-5">
             <Link href="/contact" className="hover:text-gold-light">
