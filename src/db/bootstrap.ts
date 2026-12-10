@@ -60,6 +60,10 @@ async function bootstrap() {
   await db.insert(siteSettings).values({ id: 1 }).onConflictDoNothing();
   await seedMenuIfEmpty();
   await ensureSetLunchCategory();
+  // One-time cleanup: strip legacy " +£1.00" suffix from choice names (price is stored separately, display adds it)
+  try {
+    await pool.query(`UPDATE option_choices SET name = regexp_replace(name, '\\s*\\+£[\\d.]+.*$', '') WHERE name ~ '\\+£'`);
+  } catch {}
   await ensureCustomersTable();
   try { await ensureAllergensColumn(); } catch {}
   await ensureBusinessTables();
@@ -89,8 +93,8 @@ async function ensureSetLunchCategory() {
     ];
     const RICE_CHOICES: Array<[string, number]> = [
       ["Steamed Rice", 0],
-      ["Coconut Rice +£1.00", 100],
-      ["Egg Fried Rice +£1.00", 100],
+      ["Coconut Rice", 100],
+      ["Egg Fried Rice", 100],
     ];
     const PROTEIN_CHOICES: Array<[string, number]> = [
       ["Vegetable or Tofu", 0],
@@ -189,7 +193,7 @@ async function ensureSetLunchCategory() {
             }
             if (!hasFriedEggChoice) {
               const [g] = await db.insert(optionGroups).values({ name: "Add Fried Egg", required: false, maxSelect: 1, sortOrder: 3, itemId: padGrapow.id }).returning({ id: optionGroups.id });
-              await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
+              await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg", pricePence: 100, sortOrder: 0 }]);
               console.info("[db] added fried egg option to Pad Grapow");
             }
             // Ensure existing fried egg groups are at sortOrder 3 (above free drink at 4, after rice at 2)
@@ -220,7 +224,7 @@ async function ensureSetLunchCategory() {
               }
               if (!khaoHasEgg) {
                 const [g] = await db.insert(optionGroups).values({ name: "Extras", required: false, maxSelect: 1, sortOrder: 3, itemId: khaoPad.id }).returning({ id: optionGroups.id });
-                await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
+                await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg", pricePence: 100, sortOrder: 0 }]);
               }
               // Fix Khao Pad description if still has +£1.00
               if (khaoPad.description?.includes("+£1.00")) {
@@ -328,7 +332,7 @@ async function ensureSetLunchCategory() {
           .insert(optionGroups)
           .values({ name: groupName, required: false, maxSelect: 1, sortOrder: 3, itemId: row.id })
           .returning({ id: optionGroups.id });
-        await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg +£1.00", pricePence: 100, sortOrder: 0 }]);
+        await db.insert(optionChoices).values([{ groupId: g.id, name: "Add Fried Egg", pricePence: 100, sortOrder: 0 }]);
       }
     }
   } catch (e) {

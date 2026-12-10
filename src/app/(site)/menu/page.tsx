@@ -78,7 +78,11 @@ const PHOTO_BANDS: SiteImage[][] = [
 function choiceList(group: MenuGroup) {
   return group.choices
     .filter((c) => c.available)
-    .map((c) => (c.pricePence > 0 ? `${c.name} +${formatPrice(c.pricePence)}` : c.name))
+    .map((c) => {
+      // DB has legacy names like "Coconut Rice +£1.00" with pricePence 100 — strip suffix to avoid " +£1.00 +£1.00"
+      const cleanName = c.name.replace(/\s*\+£[\d.]+.*$/, "").trim();
+      return c.pricePence > 0 ? `${cleanName} +${formatPrice(c.pricePence)}` : cleanName;
+    })
     .join(" · ");
 }
 
