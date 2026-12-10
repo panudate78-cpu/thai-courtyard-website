@@ -15,7 +15,12 @@ type CategoryTarget = { mode: "create" } | { mode: "edit"; category: MenuCategor
 type GroupTarget = { title: string; categoryId?: number; itemId?: number };
 
 function choiceSummary(group: MenuGroup) {
-  return group.choices.map((c) => (c.pricePence ? `${c.name} +${formatPrice(c.pricePence)}` : c.name)).join(", ");
+  return group.choices
+    .map((c) => {
+      const cleanName = c.name.replace(/\s*\+£[\d.]+.*$/, "").trim();
+      return c.pricePence ? `${cleanName} +${formatPrice(c.pricePence)}` : cleanName;
+    })
+    .join(", ");
 }
 
 export function MenuManager({ categories }: { categories: MenuCategory[] }) {
