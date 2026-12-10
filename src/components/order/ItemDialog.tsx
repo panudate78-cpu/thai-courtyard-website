@@ -98,7 +98,17 @@ export function ItemDialog({ item, onClose, onAdd }: Props) {
     const options: BasketOption[] = item.groups.flatMap((g) =>
       (selected[g.id] ?? []).flatMap((id) => {
         const choice = g.choices.find((c) => c.id === id);
-        return choice ? [{ groupId: g.id, group: g.name, choiceId: choice.id, choice: choice.name, pricePence: choice.pricePence }] : [];
+        return choice
+          ? [
+              {
+                groupId: g.id,
+                group: g.name,
+                choiceId: choice.id,
+                choice: choice.name.replace(/\s*\+£[\d.]+.*$/, "").trim(),
+                pricePence: choice.pricePence,
+              },
+            ]
+          : [];
       }),
     );
     onAdd(options, quantity);
@@ -185,7 +195,7 @@ export function ItemDialog({ item, onClose, onAdd }: Props) {
                             className="h-4 w-4 accent-gold"
                           />
                           <span className="flex-1 font-medium">
-                            {choice.name}
+                            {choice.name.replace(/\s*\+£[\d.]+.*$/, "").trim()}
                             {!choice.available ? " (unavailable)" : ""}
                           </span>
                           {choice.pricePence > 0 ? (

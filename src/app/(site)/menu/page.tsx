@@ -258,11 +258,16 @@ export default async function MenuPage() {
                     {item.description ? (
                       <p className="mt-1.5 text-xs leading-relaxed text-charcoal/70 sm:text-sm">{item.description}</p>
                     ) : null}
-                    {item.ownGroups.map((g: any) => (
-                      <p key={g.id} className="mt-1 text-xs leading-relaxed text-charcoal/60">
-                        <span className="font-semibold text-charcoal/75">{g.name}:</span> {choiceList(g)}
-                      </p>
-                    ))}
+                    {item.ownGroups.map((g: any) => {
+                      // Avoid "Add Fried Egg: Add Fried Egg +£1.00" when group and single choice share the same name
+                      const cleanChoice = g.choices[0]?.name.replace(/\s*\+£[\d.]+.*$/, "").trim().toLowerCase();
+                      const isSingleSame = g.choices.length === 1 && cleanChoice === g.name.toLowerCase().trim();
+                      return (
+                        <p key={g.id} className="mt-1 text-xs leading-relaxed text-charcoal/60">
+                          {isSingleSame ? choiceList(g) : <><span className="font-semibold text-charcoal/75">{g.name}:</span> {choiceList(g)}</>}
+                        </p>
+                      );
+                    })}
                     {!item.available ? (
                       <p className="mt-1 text-xs font-semibold text-chili">Currently unavailable</p>
                     ) : null}
