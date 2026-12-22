@@ -15,6 +15,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { DeliverooButton, DietaryBadges, JsonLd, OpeningHours, Ornament, SectionHeading } from "@/components/ui";
+import { ChristmasHours } from "@/components/site/ChristmasHours";
 import { AreasServed, FaqSection, LocalTrustStrip, ReviewFunnel } from "@/components/site/SeoSections";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { formatPrice } from "@/lib/format";
@@ -510,6 +511,7 @@ export default async function HomePage() {
               </a>
             </p>
             <OpeningHours className="mt-5" />
+            <ChristmasHours />
             <Link href="/contact" className="btn btn-outline mt-6 w-full">
               Contact &amp; directions
             </Link>

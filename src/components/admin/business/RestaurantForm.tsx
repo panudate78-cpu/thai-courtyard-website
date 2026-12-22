@@ -133,7 +133,7 @@ export function RestaurantForm({ initial }: { initial: BusinessSettingsView }) {
 
       <section className="adm-card p-5">
         <h2 className="font-semibold">Holiday hours</h2>
-        <p className="mt-1 text-sm text-black/55">A staff record of Christmas, private hire and other exceptions. This list does not close online ordering by itself.</p>
+        <p className="mt-1 text-sm text-black/55">Holiday dates in the Christmas season (Dec 15 – Jan 10) are published on the Opening Hours section of the public website and supersede the regular weekly pattern. Any holiday date you save here is shown there. This list does not close online ordering by itself.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <input type="date" className="adm-input w-auto" value={holidayDate} onChange={(event) => setHolidayDate(event.target.value)} aria-label="Holiday date" />
           <button
@@ -150,6 +150,34 @@ export function RestaurantForm({ initial }: { initial: BusinessSettingsView }) {
             }}
           >
             <Plus aria-hidden="true" /> Add holiday
+          </button>
+          <button
+            type="button"
+            className="adm-btn"
+            onClick={() => {
+              const preset: Array<{ date: string; closed: boolean; open: string | null; close: string | null; note: string }> = [
+                { date: "2026-12-24", closed: false, open: "12:00", close: "21:00", note: "Open as usual" },
+                { date: "2026-12-25", closed: true, open: null, close: null, note: "" },
+                { date: "2026-12-26", closed: false, open: "16:00", close: "21:00", note: "" },
+                { date: "2026-12-27", closed: true, open: null, close: null, note: "" },
+                { date: "2026-12-28", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
+                { date: "2026-12-29", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
+                { date: "2026-12-30", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
+                { date: "2026-12-31", closed: false, open: "12:00", close: "20:00", note: "" },
+                { date: "2027-01-01", closed: true, open: null, close: null, note: "" },
+                { date: "2027-01-02", closed: false, open: "12:00", close: "21:00", note: "Open as usual" },
+              ];
+              const existing = new Set(form.holidayHours.map((row) => row.date));
+              const toAdd = preset.filter((row) => !existing.has(row.date)).map((row) => ({ id: nid("hol"), ...row }));
+              if (toAdd.length === 0) {
+                setNotice({ type: "ok", text: "Christmas & New Year preset already saved" });
+                return;
+              }
+              setForm({ ...form, holidayHours: [...form.holidayHours, ...toAdd].sort((a, b) => a.date.localeCompare(b.date)) });
+              setNotice({ type: "ok", text: `Added ${toAdd.length} Christmas & New Year date${toAdd.length === 1 ? "" : "s"} — save to publish` });
+            }}
+          >
+            Add Christmas &amp; New Year preset
           </button>
         </div>
         <ul className="mt-4 space-y-3">
