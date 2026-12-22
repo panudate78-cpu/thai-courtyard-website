@@ -26,7 +26,7 @@ function isChristmasSeason(date: string): boolean {
   return false;
 }
 
-type Row = { label: string; closed: boolean; open: string | null; close: string | null; note: string };
+type Row = { label: string; closed: boolean; open: string | null; close: string | null };
 
 /** Collapse consecutive identical rows into "24 Dec" or "28–30 December" ranges, poster-style. */
 function groupChristmasRows(holidays: HolidayHour[]): Row[] {
@@ -52,8 +52,7 @@ function groupChristmasRows(holidays: HolidayHour[]): Row[] {
       const sameShape =
         holidaysInOrder[j].closed === ident.closed &&
         holidaysInOrder[j].open === ident.open &&
-        holidaysInOrder[j].close === ident.close &&
-        holidaysInOrder[j].note === ident.note;
+        holidaysInOrder[j].close === ident.close;
       if (!sameShape) break;
       end = current;
       j += 1;
@@ -68,7 +67,7 @@ function groupChristmasRows(holidays: HolidayHour[]): Row[] {
       // spans months (e.g. 31 December → 1 January)
       label = `${start.day} ${MONTHS[start.month - 1]} – ${end.day} ${MONTHS[end.month - 1]}`;
     }
-    rows.push({ label, closed: ident.closed, open: ident.open, close: ident.close, note: ident.note });
+    rows.push({ label, closed: ident.closed, open: ident.open, close: ident.close });
     i = j;
   }
   return rows;
@@ -94,20 +93,14 @@ export async function ChristmasHours({ dark = false, className = "" }: { dark?: 
         <CalendarDays aria-hidden="true" className="h-4 w-4" />
         Christmas &amp; New Year hours
       </p>
-      <p className={`mt-1 text-xs leading-relaxed ${dark ? "text-cream/60" : "text-charcoal/60"}`}>
-        These dates supersede the regular weekly pattern.
-      </p>
       <dl className={`mt-3 divide-y ${dark ? "divide-cream/10" : "divide-sand"}`}>
         {rows.map((row, index) => (
-          <div key={index} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2">
-            <dt className={`font-medium ${dark ? "text-cream/85" : "text-charcoal/85"}`}>
+          <div key={index} className="flex items-center justify-between gap-3 py-1.5">
+            <dt className={`text-sm font-medium ${dark ? "text-cream/85" : "text-charcoal/85"}`}>
               {row.label}
-              {row.note ? (
-                <span className={`ml-1 text-xs ${dark ? "text-cream/55" : "text-charcoal/50"}`}>— {row.note}</span>
-              ) : null}
             </dt>
             <dd
-              className={`font-semibold ${
+              className={`ml-2 shrink-0 whitespace-nowrap text-sm font-semibold ${
                 row.closed ? (dark ? "text-rose-300" : "text-chili") : dark ? "text-gold-light" : "text-jade"
               }`}
             >

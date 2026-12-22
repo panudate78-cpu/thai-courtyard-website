@@ -109,7 +109,7 @@ export default function ContactPage() {
             <OpeningHours className="mt-3" />
             <ChristmasHours />
             <p className="mt-3 text-xs leading-relaxed text-charcoal/50">
-              Serving lunch & dinner — Express Lunch 12–15 (Tue–Sat) from £9.95. Last orders for collection around 20:45.
+              Serving lunch & dinner — Express Lunch 12–15 (Tue–Sat) from £9.95. Last orders for collection around 21:00.
             </p>
           </div>
 
