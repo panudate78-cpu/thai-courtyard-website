@@ -156,16 +156,16 @@ export function RestaurantForm({ initial }: { initial: BusinessSettingsView }) {
             className="adm-btn"
             onClick={() => {
               const preset: Array<{ date: string; closed: boolean; open: string | null; close: string | null; note: string }> = [
-                { date: "2026-12-24", closed: false, open: "12:00", close: "21:00", note: "Open as usual" },
+                { date: "2026-12-24", closed: false, open: "12:00", close: "21:00", note: "" },
                 { date: "2026-12-25", closed: true, open: null, close: null, note: "" },
                 { date: "2026-12-26", closed: false, open: "16:00", close: "21:00", note: "" },
                 { date: "2026-12-27", closed: true, open: null, close: null, note: "" },
-                { date: "2026-12-28", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
-                { date: "2026-12-29", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
-                { date: "2026-12-30", closed: false, open: "12:00", close: "21:00", note: "Normal opening hours" },
+                { date: "2026-12-28", closed: false, open: "12:00", close: "21:00", note: "" },
+                { date: "2026-12-29", closed: false, open: "12:00", close: "21:00", note: "" },
+                { date: "2026-12-30", closed: false, open: "12:00", close: "21:00", note: "" },
                 { date: "2026-12-31", closed: false, open: "12:00", close: "20:00", note: "" },
                 { date: "2027-01-01", closed: true, open: null, close: null, note: "" },
-                { date: "2027-01-02", closed: false, open: "12:00", close: "21:00", note: "Open as usual" },
+                { date: "2027-01-02", closed: false, open: "12:00", close: "21:00", note: "" },
               ];
               const existing = new Set(form.holidayHours.map((row) => row.date));
               const toAdd = preset.filter((row) => !existing.has(row.date)).map((row) => ({ id: nid("hol"), ...row }));
