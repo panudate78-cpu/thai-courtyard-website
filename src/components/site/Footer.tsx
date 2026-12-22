@@ -2,11 +2,10 @@ import Link from "next/link";
 import { Clock, MapPin, Navigation, Phone, Star } from "lucide-react";
 import { LaunchpadCredit } from "@/components/LaunchpadCredit";
 import { DeliverooButton, OpeningHours } from "@/components/ui";
-import { ChristmasHours } from "@/components/site/ChristmasHours";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { LogoVideo } from "./LogoVideo";
 
-export async function Footer() {
+export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="relative isolate bg-charcoal text-cream/80">
@@ -71,7 +70,6 @@ export async function Footer() {
         <div>
           <h2 className="font-serif text-xl font-semibold text-cream">Opening hours</h2>
           <OpeningHours dark className="mt-3" />
-          <ChristmasHours dark className="mt-3" />
           <p className="mt-3 text-xs text-cream/50">Express Lunch Tue–Sat 12–15 from £9.95</p>
         </div>
 
