@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Clock, Phone, ShoppingBag, Users } from "lucide-react";
 import { BookingForm } from "@/components/forms/BookingForm";
 import { DeliverooButton, JsonLd, OpeningHours, PageHero } from "@/components/ui";
+import { ChristmasHours } from "@/components/site/ChristmasHours";
 import { FaqSection } from "@/components/site/SeoSections";
 import { londonNow } from "@/lib/hours";
 import { IMG } from "@/lib/image-manifest";
@@ -79,6 +80,7 @@ export default async function BookPage() {
               <h2 className="font-serif text-2xl font-semibold">Opening hours</h2>
             </div>
             <OpeningHours className="mt-3" />
+            <ChristmasHours />
             <p className="mt-3 text-xs text-charcoal/50">Near Hampton Court • KT8 • Tue–Sat 12–21</p>
           </div>
           <div className="card p-6">

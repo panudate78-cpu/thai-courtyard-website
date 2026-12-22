@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Clock, MapPin, Navigation, Phone, Star } from "lucide-react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { DeliverooButton, JsonLd, OpeningHours, PageHero } from "@/components/ui";
+import { ChristmasHours } from "@/components/site/ChristmasHours";
 import { AreasServed, FaqSection } from "@/components/site/SeoSections";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -106,6 +107,7 @@ export default function ContactPage() {
               <h2 className="font-serif text-2xl font-semibold">Opening hours</h2>
             </div>
             <OpeningHours className="mt-3" />
+            <ChristmasHours />
             <p className="mt-3 text-xs leading-relaxed text-charcoal/50">
               Serving lunch & dinner — Express Lunch 12–15 (Tue–Sat) from £9.95. Last orders for collection around 20:45.
             </p>
