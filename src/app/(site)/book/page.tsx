@@ -5,6 +5,7 @@ import { BookingForm } from "@/components/forms/BookingForm";
 import { DeliverooButton, JsonLd, OpeningHours, PageHero } from "@/components/ui";
 import { ChristmasHours } from "@/components/site/ChristmasHours";
 import { FaqSection } from "@/components/site/SeoSections";
+import { getHolidayHours } from "@/lib/business/christmas-holidays";
 import { londonNow } from "@/lib/hours";
 import { IMG } from "@/lib/image-manifest";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
@@ -53,7 +54,7 @@ const BOOK_FAQS = [
 ];
 
 export default async function BookPage() {
-  const settings = await getSettingsCachedSafe();
+  const [settings, holidays] = await Promise.all([getSettingsCachedSafe(), getHolidayHours().catch(() => [] as Awaited<ReturnType<typeof getHolidayHours>>)]);
   const today = londonNow().date;
 
   return (
@@ -72,7 +73,7 @@ export default async function BookPage() {
         image={IMG.greenCurry}
       />
       <section className="container-x grid gap-10 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-20">
-        <BookingForm today={today} closedDates={settings.closedDates} />
+        <BookingForm today={today} closedDates={settings.closedDates} holidayHours={holidays} />
         <aside className="space-y-6">
           <div className="card p-6">
             <div className="flex items-center gap-3">

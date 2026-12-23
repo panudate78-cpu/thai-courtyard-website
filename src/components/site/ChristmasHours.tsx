@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react";
-import { getChristmasHolidays } from "@/lib/business/christmas-holidays";
+import { getHolidayHours } from "@/lib/business/christmas-holidays";
 import type { HolidayHour } from "@/lib/business/settings-model";
 
 const MONTHS = [
@@ -80,7 +80,7 @@ function timeText(closed: boolean, open: string | null, close: string | null): s
 }
 
 export async function ChristmasHours({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
-  const holidays = await getChristmasHolidays().catch(() => [] as HolidayHour[]);
+  const holidays = await getHolidayHours().catch(() => [] as HolidayHour[]);
   const rows = groupChristmasRows(holidays);
   if (rows.length === 0) return null;
   return (

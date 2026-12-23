@@ -19,6 +19,8 @@ import {
   type MailResult,
 } from "./email";
 import { orderNumber } from "./format";
+import type { HolidayHour } from "./business/settings-model";
+import { getHolidayHours } from "./business/christmas-holidays";
 import { addDays, hoursFor, isValidCollectionSlot, isValidDateString, londonNow, toMinutes } from "./hours";
 import { getMenu } from "./menu";
 import { getSettings, toSlotConfig } from "./settings";
@@ -140,13 +142,14 @@ if (customer?.orders && customer.orders >= 10) {
 /** Validates the basket against the live menu (server-side pricing) and stores the order. */
 export async function createOrder(input: OrderInput): Promise<{ order: OrderView; settings: Settings }> {
   const settings = await getSettings();
+  const holidays = await getHolidayHours().catch(() => [] as HolidayHour[]);
   if (!settings.orderingEnabled) {
     throw new OrderError(settings.pausedMessage || "Online ordering is currently paused. Please call us to place your order.", 409);
   }
   {
     const cfg = toSlotConfig(settings);
     const nowLondon = londonNow();
-    const strictOk = isValidCollectionSlot(input.collectionDate, input.collectionTime, cfg);
+    const strictOk = isValidCollectionSlot(input.collectionDate, input.collectionTime, cfg, 10, holidays);
     if (!strictOk) {
       // Slots are not critical per owner — allow any collection within opening hours until 21:00
       // Permissive check: date within range, not closed, weekday open, time < close (21:00)
@@ -155,7 +158,7 @@ export async function createOrder(input: OrderInput): Promise<{ order: OrderView
       const timeOk = /^\d{2}:\d{2}$/.test(t);
       const dateOk = isValidDateString(d);
       const notClosed = !cfg.closedDates.includes(d);
-      const hours = hoursFor(d);
+      const hours = hoursFor(d, holidays);
       const mins = timeOk ? toMinutes(t) : -1;
       // withinHours: normally < close (21:00), but allow up to 90 mins after close for today's orders placed before close (30-min lead near 9pm)
       let withinHours = false;

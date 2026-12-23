@@ -1,3 +1,4 @@
+import type { HolidayHour } from "@/lib/business/settings-model";
 import { OPENING_HOURS } from "./site";
 
 export const TIME_ZONE = "Europe/London";
@@ -78,7 +79,13 @@ export function fromMinutes(total: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export function hoursFor(date: string) {
+export function hoursFor(date: string, holidays: HolidayHour[] = []) {
+  const holiday = holidays.find((h) => h.date === date);
+  if (holiday) {
+    if (holiday.closed) return null;
+    if (holiday.open && holiday.close) return { open: holiday.open, close: holiday.close };
+    return null;
+  }
   return OPENING_HOURS[weekdayOf(date)] ?? null;
 }
 
@@ -105,11 +112,11 @@ export function londonDateTime(iso: string) {
 }
 
 /** Collection slots for a given date, honouring opening hours, lead time and closures. */
-export function getSlotsForDate(date: string, cfg: SlotConfig, now: LondonNow = londonNow(), graceMinutes = 0) {
+export function getSlotsForDate(date: string, cfg: SlotConfig, now: LondonNow = londonNow(), graceMinutes = 0, holidays: HolidayHour[] = []) {
   if (!isValidDateString(date) || date < now.date) return [];
   if (date > addDays(now.date, Math.max(1, cfg.maxDaysAhead) - 1)) return [];
   if (cfg.closedDates.includes(date)) return [];
-  const hours = hoursFor(date);
+  const hours = hoursFor(date, holidays);
   if (!hours) return [];
   const interval = Math.min(60, Math.max(5, cfg.slotIntervalMinutes));
   const open = toMinutes(hours.open);
@@ -124,11 +131,11 @@ export function getSlotsForDate(date: string, cfg: SlotConfig, now: LondonNow = 
   return slots;
 }
 
-export function getCollectionDays(cfg: SlotConfig, now: LondonNow = londonNow()): SlotDay[] {
+export function getCollectionDays(cfg: SlotConfig, now: LondonNow = londonNow(), holidays: HolidayHour[] = []): SlotDay[] {
   const days: SlotDay[] = [];
   for (let i = 0; i < Math.max(1, cfg.maxDaysAhead); i++) {
     const date = addDays(now.date, i);
-    const times = getSlotsForDate(date, cfg, now);
+    const times = getSlotsForDate(date, cfg, now, 0, holidays);
     if (times.length) days.push({ date, label: relativeDayLabel(date, now.date), times });
   }
   return days;
@@ -138,16 +145,17 @@ export function isValidCollectionSlot(
   date: string,
   time: string,
   cfg: SlotConfig,
-  graceMinutes = 10
+  graceMinutes = 10,
+  holidays: HolidayHour[] = []
 ) {
   if (!/^\d{2}:\d{2}$/.test(time)) return false;
-  return getSlotsForDate(date, cfg, londonNow(), graceMinutes).includes(time);
+  return getSlotsForDate(date, cfg, londonNow(), graceMinutes, holidays).includes(time);
 }
 
 /** Table booking times: every 30 minutes from opening until an hour before closing. */
-export function bookingTimesFor(date: string, closedDates: string[] = [], now: LondonNow = londonNow()) {
+export function bookingTimesFor(date: string, closedDates: string[] = [], now: LondonNow = londonNow(), holidays: HolidayHour[] = []) {
   if (!isValidDateString(date) || date < now.date || closedDates.includes(date)) return [];
-  const hours = hoursFor(date);
+  const hours = hoursFor(date, holidays);
   if (!hours) return [];
   const times: string[] = [];
   for (let t = toMinutes(hours.open); t <= toMinutes(hours.close) - 60; t += 30) {

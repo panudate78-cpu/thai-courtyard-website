@@ -133,7 +133,7 @@ export function RestaurantForm({ initial }: { initial: BusinessSettingsView }) {
 
       <section className="adm-card p-5">
         <h2 className="font-semibold">Holiday hours</h2>
-        <p className="mt-1 text-sm text-black/55">Holiday dates in the Christmas season (Dec 15 – Jan 10) are published on the Opening Hours section of the public website and supersede the regular weekly pattern. Any holiday date you save here is shown there. This list does not close online ordering by itself.</p>
+        <p className="mt-1 text-sm text-black/55">Closed dates here stop online collection and table bookings; reduced hours reshape them (e.g. 4pm–9pm). Dates in the Christmas season (Dec 15 – Jan 10) are also published as a dedicated block on the public Opening Hours section.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <input type="date" className="adm-input w-auto" value={holidayDate} onChange={(event) => setHolidayDate(event.target.value)} aria-label="Holiday date" />
           <button

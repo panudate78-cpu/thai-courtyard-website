@@ -5,6 +5,7 @@ import { ensureDatabase } from "@/db/bootstrap";
 import { bookings } from "@/db/schema";
 import { toBookingView } from "@/lib/admin-data";
 import { bookingCustomerEmail, bookingRestaurantEmail, restaurantEmail, sendMail } from "@/lib/email";
+import { getHolidayHours } from "@/lib/business/christmas-holidays";
 import { addDays, bookingTimesFor, londonNow } from "@/lib/hours";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getSettingsSafe } from "@/lib/settings";
@@ -37,9 +38,9 @@ export async function POST(req: Request) {
   const { company, ...input } = parsed.data;
   if (company) return Response.json({ error: "Unable to process this request." }, { status: 400 });
 
-  const settings = await getSettingsSafe();
+  const [settings, holidays] = await Promise.all([getSettingsSafe(), getHolidayHours().catch(() => [] as Awaited<ReturnType<typeof getHolidayHours>>)]);
   const today = londonNow().date;
-  if (input.date > addDays(today, 90) || !bookingTimesFor(input.date, settings.closedDates).includes(input.time)) {
+  if (input.date > addDays(today, 90) || !bookingTimesFor(input.date, settings.closedDates, londonNow(), holidays).includes(input.time)) {
     return Response.json(
       { error: "Sorry, that date and time isn't available online. Please choose another time or call us." },
       { status: 422 },
