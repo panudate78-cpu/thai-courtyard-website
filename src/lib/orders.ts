@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { asc, desc, eq, inArray, or } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
 import { ensureCustomersTable } from "@/db/ensure-customers";
 import { withDatabaseError } from "./db-error";
@@ -104,39 +104,64 @@ async function withItems(rows: OrderRow[]): Promise<OrderView[]> {
     list.push(item);
     byOrder.set(item.orderId, list);
   }
-  const customerRows = await withDatabaseError(() => db.select().from(customers));
+  // Fetch only the customers that could match this page of orders (matched on the
+  // normalised UK phone, checked again in JS below) instead of the whole table.
+  const pagePhones = [...new Set(rows.map((r) => normalisePhone(r.phone ?? "")))];
+  const customerRows = pagePhones.length
+    ? await withDatabaseError(() =>
+        pool.query<{
+          id: number;
+          name: string | null;
+          phone: string | null;
+          email: string | null;
+          orders: number | null;
+          spend: string | null;
+          lastOrderDate: string | null;
+          marketingConsent: string | null;
+          source: string | null;
+        }>(
+          `select id, name, phone, email, orders, spend,
+                  last_order_date as "lastOrderDate",
+                  marketing_consent as "marketingConsent",
+                  source
+             from customers
+            where regexp_replace(
+                      regexp_replace(
+                        regexp_replace(
+                          regexp_replace(coalesce(phone, ''), '\s+', '', 'g'),
+                          '[()-]', '', 'g'
+                        ),
+                        '^\+44', '0'
+                      ),
+                      '^44', '0'
+                    ) = any($1::text[])
+            order by id asc`,
+          [pagePhones.length ? pagePhones : [""]],
+        ),
+      ).then((r) => r.rows)
+    : [];
 
-return rows.map((r) => {
-  console.log("ORDER PHONE:", r.phone);
+  return rows.map((r) => {
+    const customer = customerRows.find(
+      (c) =>
+        normalisePhone(c.phone ?? "") ===
+        normalisePhone(r.phone ?? ""),
+    );
+    let customerStatus = "🆕 NEW CUSTOMER";
+    if (customer?.orders && customer.orders >= 10) {
+      customerStatus = "👑 VIP CUSTOMER";
+    } else if (customer?.orders && customer.orders >= 5) {
+      customerStatus = "⭐ GOLD CUSTOMER";
+    } else if (customer?.orders && customer.orders >= 2) {
+      customerStatus = "🟢 RETURNING CUSTOMER";
+    }
 
-const customer = customerRows.find(
-  (c) =>
-    normalisePhone(c.phone ?? "") ===
-    normalisePhone(r.phone ?? "")
-);
-
-console.log("CUSTOMER:", customer);
-console.log("ORDER PHONE:", r.phone);
-console.log(
-  "CUSTOMER PHONES:",
-  customerRows.slice(0, 5).map(c => c.phone)
-);
-let customerStatus = "🆕 NEW CUSTOMER";
-
-if (customer?.orders && customer.orders >= 10) {
-  customerStatus = "👑 VIP CUSTOMER";
-} else if (customer?.orders && customer.orders >= 5) {
-  customerStatus = "⭐ GOLD CUSTOMER";
-} else if (customer?.orders && customer.orders >= 2) {
-  customerStatus = "🟢 RETURNING CUSTOMER";
-}
-
-  return toView(
-    r,
-    byOrder.get(r.id) ?? [],
-    customerStatus
-  );
-});
+    return toView(
+      r,
+      byOrder.get(r.id) ?? [],
+      customerStatus,
+    );
+  });
 }
 
 /** Validates the basket against the live menu (server-side pricing) and stores the order. */
@@ -184,10 +209,7 @@ const existingCustomer = await findCustomerByPhone(
   normalisePhone(input.phone)
 );
 
-
-
-console.log("Customer found:", existingCustomer);
-  const menu = await getMenu();
+const menu = await getMenu();
   const itemMap = new Map<number, MenuItem>();
   for (const c of menu) for (const i of c.items) itemMap.set(i.id, i);
 
@@ -306,7 +328,7 @@ export async function sendOrderNotifications(order: OrderView, settings: Setting
   if (to) {
     result = await sendMail({ to, ...restaurantMail, replyTo: order.email });
   } else {
-    console.info(`[email:no-recipient] ${restaurantMail.subject}\n${restaurantMail.text}`);
+    console.info("[email:no-recipient] order email skipped — no recipient configured");
   }
   if (order.email) await sendMail({ to: order.email, ...orderCustomerEmail(order) });
   await db.update(orders).set({ emailStatus: result }).where(eq(orders.id, order.id));
@@ -424,7 +446,6 @@ export async function getCombinedCustomerStats() {
   } catch {
     gloriaCustomers = [];
   }
-console.log("Gloria customers:", gloriaCustomers.length);
   const combined = new Map();
 
   // Add GloriaFood customers first
@@ -469,13 +490,6 @@ export async function getCustomerByPhone(phone: string) {
 }
 export async function getCustomerById(id: number) {
 const customers = await getCombinedCustomerStats();
-
-console.log(
-  "Looking for:",
-  id,
-  "Found:",
-  customers.find(c => c.id === id)
-);
 
 return customers.find(
   (customer) => customer.id === id
@@ -538,14 +552,5 @@ export async function getRevenue(period: string) {
     (sum, order) => sum + order.subtotalPence,
     0
   ) / 100;
-
-console.log(
-  "Period:",
-  period,
-  "Orders found:",
-  filtered.length,
-  "Revenue:",
-  total
-);
 
 return total;}

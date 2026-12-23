@@ -30,7 +30,7 @@ function fromAddress() {
 export async function sendMail(mail: Mail): Promise<MailResult> {
   const provider = emailProvider();
   if (!provider) {
-    console.info(`[email:not-configured] to=${mail.to} subject="${mail.subject}"\n${mail.text}`);
+    console.info("[email:not-configured] email not sent — provider not configured");
     return "logged";
   }
   try {

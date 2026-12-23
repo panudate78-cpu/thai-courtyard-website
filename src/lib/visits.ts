@@ -272,16 +272,33 @@ const SOURCE_LABELS: Record<VisitSource, string> = {
 export async function getVisitSourceStats(daysBack = 30): Promise<VisitSourceStats> {
   await ensureVisitsTable();
   const since = addDays(londonNow().date, -(daysBack - 1));
-  const rows = await pool.query<{ referrer: string | null; utm_source: string | null; utm_medium: string | null; gclid: string | null; fbclid: string | null }>(
-    `select referrer, utm_source, utm_medium, gclid, fbclid from site_visits where (created_at at time zone 'Europe/London')::date >= $1::date`,
+  // Aggregate in SQL: one row per distinct (referrer, utm_source, utm_medium, has_gclid, has_fbclid)
+  // combination instead of one row per visit. gclid/fbclid values themselves are never needed —
+  // only their presence, which the classification step uses. The JS classification below is the
+  // same code path as before, so the displayed statistics are unchanged.
+  const rows = await pool.query<{ referrer: string | null; utm_source: string | null; utm_medium: string | null; has_gclid: boolean; has_fbclid: boolean; n: number }>(
+    `select referrer, utm_source, utm_medium,
+            (gclid is not null and length(gclid) > 0) as has_gclid,
+            (fbclid is not null and length(fbclid) > 0) as has_fbclid,
+            count(*)::int as n
+     from site_visits
+     where (created_at at time zone 'Europe/London')::date >= $1::date
+     group by referrer, utm_source, utm_medium, has_gclid, has_fbclid`,
     [since]
   );
   const counts = new Map<VisitSource, number>();
+  let total = 0;
   for (const r of rows.rows) {
-    const src = classifyVisitSource({ referrer: r.referrer, utm_source: r.utm_source, utm_medium: r.utm_medium, gclid: r.gclid, fbclid: r.fbclid });
-    counts.set(src, (counts.get(src) || 0) + 1);
+    total += r.n;
+    const src = classifyVisitSource({
+      referrer: r.referrer,
+      utm_source: r.utm_source,
+      utm_medium: r.utm_medium,
+      gclid: r.has_gclid ? "1" : null,
+      fbclid: r.has_fbclid ? "1" : null,
+    });
+    counts.set(src, (counts.get(src) || 0) + r.n);
   }
-  const total = rows.rows.length;
   const breakdown: SourceRow[] = (Object.keys(SOURCE_LABELS) as VisitSource[]).map((s) => ({
     source: s,
     label: SOURCE_LABELS[s],

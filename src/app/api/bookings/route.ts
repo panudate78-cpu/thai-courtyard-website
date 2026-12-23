@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         const to = restaurantEmail(settings);
         const mail = bookingRestaurantEmail(booking);
         if (to) await sendMail({ to, ...mail, replyTo: booking.email });
-        else console.info(`[email:no-recipient] ${mail.subject}\n${mail.text}`);
+        else console.info("[email:no-recipient] booking notification skipped — no recipient configured");
         if (booking.email) await sendMail({ to: booking.email, ...bookingCustomerEmail(booking, "received") });
       } catch (error) {
         console.error("[bookings] notification failed", error);

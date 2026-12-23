@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
@@ -5,7 +6,12 @@ import { bookings, contactMessages, orders } from "@/db/schema";
 import { londonNow } from "./hours";
 import { BOOKING_STATUSES, type BookingStatus, type BookingView, type MessageView } from "./types";
 
-export async function getAdminCounts() {
+/**
+ * Memoised per request with React's `cache()`: the admin layout and the dashboard
+ * page both ask for the new-order / pending-booking / unread-message counts, and
+ * without this the same three queries would run twice per server render.
+ */
+export const getAdminCounts = cache(async () => {
   await ensureDatabase();
   const [o, b, m] = await Promise.all([
     db.select({ value: count() }).from(orders).where(eq(orders.status, "new")),
@@ -13,7 +19,7 @@ export async function getAdminCounts() {
     db.select({ value: count() }).from(contactMessages).where(eq(contactMessages.read, false)),
   ]);
   return { newOrders: o[0]?.value ?? 0, pendingBookings: b[0]?.value ?? 0, unreadMessages: m[0]?.value ?? 0 };
-}
+});
 
 export async function getDashboardStats() {
   await ensureDatabase();
