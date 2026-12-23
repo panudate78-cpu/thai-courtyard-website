@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { asc, desc, eq, inArray, or } from "drizzle-orm";
-import { db, pool } from "@/db";
+import { db } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
 import { ensureCustomersTable } from "@/db/ensure-customers";
 import { withDatabaseError } from "./db-error";
@@ -104,42 +104,7 @@ async function withItems(rows: OrderRow[]): Promise<OrderView[]> {
     list.push(item);
     byOrder.set(item.orderId, list);
   }
-  // Fetch only the customers that could match this page of orders (matched on the
-  // normalised UK phone, checked again in JS below) instead of the whole table.
-  const pagePhones = [...new Set(rows.map((r) => normalisePhone(r.phone ?? "")))];
-  const customerRows = pagePhones.length
-    ? await withDatabaseError(() =>
-        pool.query<{
-          id: number;
-          name: string | null;
-          phone: string | null;
-          email: string | null;
-          orders: number | null;
-          spend: string | null;
-          lastOrderDate: string | null;
-          marketingConsent: string | null;
-          source: string | null;
-        }>(
-          `select id, name, phone, email, orders, spend,
-                  last_order_date as "lastOrderDate",
-                  marketing_consent as "marketingConsent",
-                  source
-             from customers
-            where regexp_replace(
-                      regexp_replace(
-                        regexp_replace(
-                          regexp_replace(coalesce(phone, ''), '\s+', '', 'g'),
-                          '[()-]', '', 'g'
-                        ),
-                        '^\+44', '0'
-                      ),
-                      '^44', '0'
-                    ) = any($1::text[])
-            order by id asc`,
-          [pagePhones.length ? pagePhones : [""]],
-        ),
-      ).then((r) => r.rows)
-    : [];
+  const customerRows = await withDatabaseError(() => db.select().from(customers));
 
   return rows.map((r) => {
     const customer = customerRows.find(
