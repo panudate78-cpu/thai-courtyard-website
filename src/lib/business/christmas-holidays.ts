@@ -3,10 +3,11 @@ import { getBusinessSettings } from "./settings-store";
 import type { HolidayHour } from "./settings-model";
 
 /**
- * Cached Christmas-season holiday rows, shared across public pages.
- * Keyed by the "settings" tag so admin saves revalidate it instantly.
+ * Cached holiday rows (all Christmas-season and other holiday dates), shared across
+ * public pages, the booking form and online slot validation. Keyed by the "settings"
+ * tag so admin saves revalidate it instantly.
  */
-export const getChristmasHolidays = unstable_cache(
+export const getHolidayHours = unstable_cache(
   async (): Promise<HolidayHour[]> => {
     try {
       const settings = await getBusinessSettings();

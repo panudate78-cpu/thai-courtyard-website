@@ -2,21 +2,22 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { CalendarCheck, Loader2 } from "lucide-react";
+import type { HolidayHour } from "@/lib/business/settings-model";
 import { addDays, bookingTimesFor, formatDateLong, isValidDateString } from "@/lib/hours";
 import { SITE } from "@/lib/site";
 
-type Props = { today: string; closedDates: string[] };
+type Props = { today: string; closedDates: string[]; holidayHours?: HolidayHour[] };
 
 const EMPTY = { date: "", time: "", partySize: "2", name: "", phone: "", email: "", notes: "", company: "" };
 
-export function BookingForm({ today, closedDates }: Props) {
+export function BookingForm({ today, closedDates, holidayHours = [] }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
 
   const times = useMemo(
-    () => (form.date && isValidDateString(form.date) ? bookingTimesFor(form.date, closedDates) : []),
-    [form.date, closedDates],
+    () => (form.date && isValidDateString(form.date) ? bookingTimesFor(form.date, closedDates, undefined, holidayHours) : []),
+    [form.date, closedDates, holidayHours],
   );
   const update = (patch: Partial<typeof EMPTY>) => setForm((f) => ({ ...f, ...patch }));
 
