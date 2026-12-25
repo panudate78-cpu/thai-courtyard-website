@@ -5,6 +5,7 @@ import { Clock, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { PaymentNotice } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
 import { SITE } from "@/lib/site";
+import type { HolidayHour } from "@/lib/business/settings-model";
 import { isRestaurantOpenNow } from "@/lib/opening-hours";
 import { fromMinutes, londonNow } from "@/lib/hours";
 import type { BasketLine } from "./basket";
@@ -23,13 +24,13 @@ type Props = {
   onDetails: (patch: Partial<CheckoutDetails>) => void;
   orderingEnabled: boolean;
   pausedMessage: string | null;
+  holidayHours?: HolidayHour[];
   submitting: boolean;
   error: string | null;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 };
 
 export function BasketPanel(props: Props) {
-  const openNow = isRestaurantOpenNow();
   const {
     idPrefix,
     showTitle,
@@ -43,10 +44,12 @@ export function BasketPanel(props: Props) {
     onDetails,
     orderingEnabled,
     pausedMessage,
+    holidayHours = [],
     submitting,
     error,
     onSubmit,
   } = props;
+  const openNow = isRestaurantOpenNow(new Date(), holidayHours);
   const uid = useId();
   const fieldId = (name: string) => `${idPrefix}-${uid}-${name}`;
   // Estimated collection time = now + lead (no slot picker)
