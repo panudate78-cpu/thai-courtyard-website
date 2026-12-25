@@ -6,6 +6,7 @@ import { Check, Clock, Leaf, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { AllergenBadges, DietaryBadges } from "@/components/ui";
 import { formatPrice } from "@/lib/format";
 import { fromMinutes, londonNow, toMinutes, weekdayOf, type SlotConfig } from "@/lib/hours";
+import type { HolidayHour } from "@/lib/business/settings-model";
 import { hasPriceRange, requiredChoiceHint, startingPrice } from "@/lib/menu-utils";
 import { SITE } from "@/lib/site";
 import type { MenuCategory, MenuItem } from "@/lib/types";
@@ -53,6 +54,7 @@ type Props = {
   slotConfig: SlotConfig;
   orderingEnabled: boolean;
   pausedMessage: string | null;
+  holidayHours?: HolidayHour[];
   initialItemId: number | null;
 };
 
@@ -94,7 +96,7 @@ function ItemCard({ item, quantity, onAdd }: { item: MenuItem; quantity: number;
   );
 }
 
-export function OrderApp({ categories, slotConfig, orderingEnabled, pausedMessage, initialItemId }: Props) {
+export function OrderApp({ categories, slotConfig, orderingEnabled, pausedMessage, holidayHours = [], initialItemId }: Props) {
   const router = useRouter();
   const itemsById = useMemo(() => {
     const map = new Map<number, MenuItem>();
@@ -332,6 +334,7 @@ export function OrderApp({ categories, slotConfig, orderingEnabled, pausedMessag
     onDetails: (patch: Partial<CheckoutDetails>) => setDetails((d) => ({ ...d, ...patch })),
     orderingEnabled,
     pausedMessage,
+    holidayHours,
     submitting,
     error,
     onSubmit: submitOrder,

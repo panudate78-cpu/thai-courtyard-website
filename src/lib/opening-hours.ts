@@ -1,15 +1,14 @@
-import { londonNow } from "./hours";
+import type { HolidayHour } from "./business/settings-model";
+import { hoursFor, londonNow, toMinutes } from "./hours";
 
-export function isRestaurantOpenNow(at: Date = new Date()) {
+/**
+ * True while the restaurant is open right now. Honoured holiday hours when given
+ * (e.g. a closed Christmas date, or a reduced-hours holiday); otherwise falls back
+ * to the weekly OPENING_HOURS in site.ts.
+ */
+export function isRestaurantOpenNow(at: Date = new Date(), holidays: HolidayHour[] = []) {
   const now = londonNow(at);
-  // OPENING_HOURS Tue(2)-Sat(6) 12:00-21:00, Sun/Mon closed
-  const dow = (() => {
-    const [y, m, d] = now.date.split("-").map(Number);
-    return new Date(Date.UTC(y || 1970, (m || 1) - 1, d || 1)).getUTCDay();
-  })();
-  const openMin = 12 * 60;
-  const closeMin = 21 * 60;
-  const isCorrectDay = dow >= 2 && dow <= 6;
-  const isCorrectTime = now.minutes >= openMin && now.minutes < closeMin;
-  return isCorrectDay && isCorrectTime;
+  const hours = hoursFor(now.date, holidays);
+  if (!hours) return false;
+  return now.minutes >= toMinutes(hours.open) && now.minutes < toMinutes(hours.close);
 }

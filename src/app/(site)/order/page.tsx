@@ -5,6 +5,7 @@ import { DeliverooButton, JsonLd } from "@/components/ui";
 import { FaqSection } from "@/components/site/SeoSections";
 import { londonNow, weekdayOf } from "@/lib/hours";
 import { getMenu, getMenuCached } from "@/lib/menu";
+import { getHolidayHours } from "@/lib/business/christmas-holidays";
 import { getSettingsCachedSafe } from "@/lib/settings";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { toSlotConfig } from "@/lib/settings";
@@ -70,7 +71,7 @@ const ORDER_FAQS = [
 export default async function OrderPage({ searchParams }: { searchParams: Promise<{ item?: string | string[] }> }) {
   const params = await searchParams;
   // getMenuCached is unstable_cache 60s — avoids DB hit on every /order hit (order is dynamic due to searchParams)
-  const [menuRaw, settings] = await Promise.all([(getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>), getSettingsCachedSafe()]);
+  const [menuRaw, settings, holidays] = await Promise.all([(getMenuCached ? getMenuCached() : getMenu()).catch(() => [] as Awaited<ReturnType<typeof getMenu>>), getSettingsCachedSafe(), getHolidayHours().catch(() => [] as Awaited<ReturnType<typeof getHolidayHours>>)]);
   const menu = sortMenuForDisplay(menuRaw, isLunchPriority());
   const slotConfig = toSlotConfig(settings);
   const itemParam = Array.isArray(params.item) ? params.item[0] : params.item;
@@ -118,6 +119,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
         slotConfig={slotConfig}
         orderingEnabled={settings.orderingEnabled}
         pausedMessage={settings.pausedMessage}
+        holidayHours={holidays}
         initialItemId={initialItemId}
       />
       <FaqSection items={ORDER_FAQS} heading="Ordering FAQs — collection takeaway" />
