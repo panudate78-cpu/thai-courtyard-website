@@ -168,12 +168,6 @@ export function BasketPanel(props: Props) {
   </div>
 )}
         </fieldset>
-
-        <div className="rounded-xl border border-sand bg-cream-dark/30 p-3 text-sm text-charcoal/80">
-          <p className="font-semibold text-charcoal">Collection time</p>
-          <p className="mt-1 text-charcoal/60">No need to pick a slot — we’ll have it ready in about <strong>{leadTimeMinutes} minutes</strong> (minimum). If we need more or less time we’ll call you, and we’ll mark it ready for collection when it’s done.</p>
-        </div>
-
         <div>
           <label htmlFor={fieldId("name")} className="label">
             Name <span className="text-chili" aria-hidden="true">*</span>
