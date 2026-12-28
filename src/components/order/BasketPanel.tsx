@@ -159,7 +159,7 @@ export function BasketPanel(props: Props) {
     </p>
 
     <p className="mt-2 text-green-700">
-      Estimated collection: <strong>{estDateLabel} at {estTime}</strong> (~{leadTimeMinutes} minutes from now). We’ll call you on the number you provide if we need longer or can do it sooner — or you can mark ready in the app when it’s done.
+      Estimated collection: <strong>{estDateLabel} at {estTime}</strong> (~{leadTimeMinutes} minutes from now). We’ll call you on the number you provide if we need longer or can do it sooner.
     </p>
 
     <p className="mt-2 text-green-700">
