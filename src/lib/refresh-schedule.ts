@@ -29,8 +29,9 @@ export const SERVICE_WINDOW: {
 
 /** How often each polling panel refreshes while the window is open. */
 export const POLL_INTERVALS = {
-  /** Orders board — a new order should show up well inside half a minute. */
-  ordersMs: 20_000,
+  /** Orders board — fallback only while the SSE push is down/reconnecting; the
+   * push itself is instant, so the safety net can be slower. */
+  ordersMs: 45_000,
   /** Sidebar site-visit counter — numbers, not operations. */
   visitsMs: 60_000,
 };

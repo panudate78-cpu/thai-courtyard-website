@@ -12,7 +12,7 @@ import { getMenu, getMenuCached } from "@/lib/menu";
 import { hasPriceRange, startingPrice } from "@/lib/menu-utils";
 import { breadcrumbJsonLd, faqJsonLd, menuJsonLd } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 300;
 import type { MenuGroup } from "@/lib/types";
 
 function isLunchPriority(at: Date = new Date()): boolean {

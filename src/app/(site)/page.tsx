@@ -28,7 +28,7 @@ import { SITE } from "@/lib/site";
 import type { MenuCategory } from "@/lib/types";
 import { getActiveOffers } from "@/lib/offers";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   // Allow admin SEO overrides to flow through if present, otherwise use live copy

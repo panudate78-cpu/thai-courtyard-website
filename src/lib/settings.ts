@@ -36,7 +36,7 @@ export async function getSettings(): Promise<Settings> {
 export const getSettingsCached = unstable_cache(
   async () => getSettings(),
   ["site-settings"],
-  { revalidate: 60, tags: ["settings"] }
+  { revalidate: 300, tags: ["settings"] }
 );
 
 /** Never throws — used by public layouts so a DB hiccup can't take the site down. */

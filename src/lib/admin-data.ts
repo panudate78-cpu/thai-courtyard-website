@@ -1,18 +1,27 @@
 import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ensureDatabase } from "@/db/bootstrap";
+import { loadTtlCached } from "@/lib/ttl-cache";
 import { bookings, contactMessages, orders } from "@/db/schema";
 import { londonNow } from "./hours";
 import { BOOKING_STATUSES, type BookingStatus, type BookingView, type MessageView } from "./types";
 
 export async function getAdminCounts() {
-  await ensureDatabase();
-  const [o, b, m] = await Promise.all([
-    db.select({ value: count() }).from(orders).where(eq(orders.status, "new")),
-    db.select({ value: count() }).from(bookings).where(eq(bookings.status, "pending")),
-    db.select({ value: count() }).from(contactMessages).where(eq(contactMessages.read, false)),
-  ]);
-  return { newOrders: o[0]?.value ?? 0, pendingBookings: b[0]?.value ?? 0, unreadMessages: m[0]?.value ?? 0 };
+  // Aggregated counts change only occasionally — serve them from a 60s
+  // in-process cache so a dashboard nav doesn't re-query them every time.
+  return loadTtlCached(
+    "admin-counts",
+    async () => {
+      await ensureDatabase();
+      const [o, b, m] = await Promise.all([
+        db.select({ value: count() }).from(orders).where(eq(orders.status, "new")),
+        db.select({ value: count() }).from(bookings).where(eq(bookings.status, "pending")),
+        db.select({ value: count() }).from(contactMessages).where(eq(contactMessages.read, false)),
+      ]);
+      return { newOrders: o[0]?.value ?? 0, pendingBookings: b[0]?.value ?? 0, unreadMessages: m[0]?.value ?? 0 };
+    },
+    60_000,
+  );
 }
 
 export async function getDashboardStats() {
