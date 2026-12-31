@@ -82,6 +82,14 @@ export const pool =
   globalForDb.__arenaNextJsPostgresqlPool ??
   new Pool({
     connectionString: databaseUrl,
+    // Vercel runs several lambda instances (~4). The pg defaults (max 10 + 10s
+    // idle eviction) would open up to 40 connections across instances and keep
+    // the Neon free-plan compute awake between requests. Keep each instance
+    // small and let idle connections close quickly: low traffic on this site,
+    // so a pool of 3 is ample and compute idles out faster.
+    max: 3,
+    idleTimeoutMillis: 5_000,
+    connectionTimeoutMillis: 10_000,
   });
 
 if (process.env.NODE_ENV !== "production") {
