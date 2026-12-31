@@ -327,9 +327,51 @@ if (incoming.length) {
     setLastUpdated(fromMinutes(current.minutes));
   }, []);
 
-  usePolling(refresh, { intervalMs: POLL_INTERVALS.ordersMs });
-
   const serviceWindow = useServiceWindow();
+  // The push stream is only held while the service window is open, so an idle
+  // tab never holds a connection overnight. When the stream is up we rely on
+  // pushes alone (no interval polling); if the stream drops we fall back to
+  // the 20s poll as the safety net.
+  const autoRefreshEnabled = serviceWindow.open === true;
+  const [streamUp, setStreamUp] = useState(false);
+
+  useEffect(() => {
+    if (!autoRefreshEnabled || typeof window === "undefined") return;
+
+    let es: EventSource | null = null;
+
+    const openStream = () => {
+      es?.close();
+      const next = new EventSource("/api/admin/orders/stream");
+      es = next;
+      next.onopen = () => setStreamUp(true);
+      next.onmessage = () => void refresh();
+      next.onerror = () => setStreamUp(false);
+    };
+
+    // Only hold the connection while the tab is visible — a hidden tab must
+    // not pin a dedicated connection + lambda overnight.
+    if (document.visibilityState !== "hidden") openStream();
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        es?.close();
+        es = null;
+        setStreamUp(false);
+      } else {
+        openStream();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      es?.close();
+      es = null;
+    };
+  }, [autoRefreshEnabled, refresh]);
+
+  usePolling(refresh, { intervalMs: POLL_INTERVALS.ordersMs, enabled: autoRefreshEnabled && !streamUp });
 
   useEffect(() => {
     const pending = orders.filter((o) => o.status === "new").length;
@@ -537,11 +579,11 @@ localStorage.setItem("soundOn", String(next));
         </button>
         {serviceWindow.open === true ? (
           <span
-            title={`Checks for new orders every ${POLL_INTERVALS.ordersMs / 1000} seconds while this tab is visible.`}
+            title={`Server pushes a new-order event the moment an order arrives — no interval polling while the stream is up (falls back to every ${POLL_INTERVALS.ordersMs / 1000}s if the stream drops).`}
             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            Auto-refresh · every {POLL_INTERVALS.ordersMs / 1000}s
+            Auto-refresh · live
           </span>
         ) : serviceWindow.open === false ? (
           <span

@@ -2,6 +2,7 @@ import { adminGuard } from "@/lib/auth";
 import { db } from "@/db";
 import { orders, orderItems } from "@/db/schema";
 import { ensureDatabase } from "@/db/bootstrap";
+import { notifyOrdersChanged } from "@/lib/order-notify";
 import { londonNow } from "@/lib/hours";
 import crypto from "node:crypto";
 
@@ -53,6 +54,7 @@ export async function POST() {
       lineTotalPence: 100,
     });
 
+    await notifyOrdersChanged();
     return Response.json({ ok: true, id: row.id, number: row.id, publicId, testTime, date: now.date });
   } catch (e) {
     console.error("[orders/test] failed", e);

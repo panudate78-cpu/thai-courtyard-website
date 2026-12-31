@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { adminGuard } from "@/lib/auth";
 import { sendOrderReadyEmail, updateOrderStatus } from "@/lib/orders";
+import { notifyOrdersChanged } from "@/lib/order-notify";
 import { ORDER_STATUSES } from "@/lib/types";
 import { readJson } from "@/lib/validation";
 
@@ -20,6 +21,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const order = await updateOrderStatus(orderId, parsed.data.status);
   if (!order) return Response.json({ error: "Order not found" }, { status: 404 });
+  await notifyOrdersChanged();
   if (parsed.data.status === "ready" && order.email) {
     after(async () => {
       try {
