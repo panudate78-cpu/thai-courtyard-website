@@ -17,5 +17,5 @@ export const getHolidayHours = unstable_cache(
     }
   },
   ["christmas-holidays"],
-  { revalidate: 60, tags: ["settings"] },
+  { revalidate: 300, tags: ["settings"] },
 );

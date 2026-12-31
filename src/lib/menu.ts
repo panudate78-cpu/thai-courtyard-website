@@ -88,5 +88,5 @@ export async function getMenu(options: { includeHidden?: boolean } = {}): Promis
 export const getMenuCached = unstable_cache(
   async (includeHidden = false) => getMenu({ includeHidden }),
   ["menu-cached"],
-  { revalidate: 60, tags: ["menu"] }
+  { revalidate: 300, tags: ["menu"] }
 );

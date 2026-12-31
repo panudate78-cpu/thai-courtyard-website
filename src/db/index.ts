@@ -3,7 +3,6 @@ import path from "node:path";
 import { config as loadEnv } from "dotenv";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { describeDatabaseError } from "@/lib/db-error";
 
 // Next.js loads .env.local itself and does not override an existing DATABASE_URL.
 // This fallback covers scripts and drizzle-kit. dotenv does not override either.
@@ -96,17 +95,8 @@ if (process.env.NODE_ENV !== "production") {
   globalForDb.__arenaNextJsPostgresqlPool = pool;
 }
 
-const globalForStartup = globalThis as typeof globalThis & { __thaiCourtyardDbStartup?: Promise<void> };
-if (!globalForStartup.__thaiCourtyardDbStartup) {
-  globalForStartup.__thaiCourtyardDbStartup = pool
-    .query<{ database: string; user: string }>("select current_database() as database, current_user as \"user\"")
-    .then((result) => {
-      console.info("[db:startup] connected", result.rows[0]);
-    })
-    .catch((error) => {
-      console.error("[db:startup] connection failed\n" + describeDatabaseError(error));
-      globalForStartup.__thaiCourtyardDbStartup = undefined;
-    });
-}
+// No startup query. A `select current_database()` on every cold start wakes the
+// Neon compute for the sole purpose of logging — the first real query in a
+// request already proves the connection works, so this fired nothing of value.
 
 export const db = drizzle(pool);
