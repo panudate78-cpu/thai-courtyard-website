@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { createOrder, OrderError, sendOrderNotifications } from "@/lib/orders";
+import { notifyOrdersChanged } from "@/lib/order-notify";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { firstError, nameSchema, optionalEmailSchema, phoneSchema, readJson } from "@/lib/validation";
 
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
 
   try {
     const { order, settings } = await createOrder(input);
+    await notifyOrdersChanged();
     after(async () => {
       try {
         await sendOrderNotifications(order, settings);
