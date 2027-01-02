@@ -68,10 +68,13 @@ Worth checking after the change if usage is still high:
 1. **A tablet or tab left on the dashboard.** Fixed for anything deployed after
    this change (see above), but any device still running an older build keeps
    its old timers until it is reloaded — reload kiosk tablets once.
-2. **Uptime monitors.** If an uptime service (UptimeRobot, Pingdom, a cron job,
-   BetterStack…) pings `/api/health` every minute, that endpoint runs
-   `select 1` and keeps the database awake forever. Either point the monitor at
-   `https://www.thaicourtyardmolesey.co.uk/` instead, or check it every 30 minutes.
+2. **Uptime monitors.** `/api/health` is a liveness-only probe — it deliberately
+   does NOT query the database, so a monitor hitting that endpoint every few
+   minutes no longer keeps the compute awake. It only proves the app itself is
+   serving; check the database from the admin panel / Neon console instead.
+   (If an uptime service pings anything else, re-check it — the only other
+   always-on path is public page traffic, which wakes the compute for the
+   five-minute idle floor after each burst.)
 3. **Vercel Cron jobs / scheduled functions.** None are configured in this repo
    (there is no `vercel.json`), but check the Vercel project's *Cron Jobs* tab.
 4. **Public page views.** Every page on the public site is rendered on demand
